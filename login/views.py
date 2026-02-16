@@ -6,7 +6,7 @@ def register(request):
     return render(request, "register.html")
 
 def login(request):
-    if request.session.get("user_id"):
+    if request.session.get("user_email"):
         return redirect("store:index")
     return render(request, "login.html")
 
@@ -41,12 +41,13 @@ def login_user(request):
         user = Account.objects.filter(email=email).first()
 
         if user and check_password(password, user.password):
-            request.session["user_id"] = user.id  # store login
+            request.session["user_email"] = user.email
+
             return redirect("store:index")
 
         return redirect("login:login")
 
 def profile(request):
-    if not request.session.get("user_id"):
+    if not request.session.get("user_email"):
         return redirect("login:login")
     return render(request, "profile.html")

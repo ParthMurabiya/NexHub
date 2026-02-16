@@ -79,18 +79,35 @@
                         </div>
                     </div>
                     <div class="dropdown">
-                        <a href="#" class="dropdown-toggle text-muted ms-2" data-bs-toggle="dropdown"><small><i
-                                    class="fa fa-home me-2"></i> My Dashboard</small></a>
+                        <a href="#" class="dropdown-toggle text-muted ms-2" data-bs-toggle="dropdown">
+                            <small>
+                                <i class="fa fa-home me-2"></i>
+
+                                {% if logged_user %}
+                                {{ logged_user.name }}
+                                {% else %}
+                                My Dashboard
+                                {% endif %}
+                            </small>
+                        </a>
+
                         <div class="dropdown-menu rounded">
-                            <a href="#" class="dropdown-item"> Login</a>
-                            <a href="#" class="dropdown-item"> Wishlist</a>
-                            <a href="#" class="dropdown-item"> My Card</a>
-                            <a href="#" class="dropdown-item"> Notifications</a>
-                            <a href="#" class="dropdown-item"> Account Settings</a>
-                            <a href="#" class="dropdown-item"> My Account</a>
-                            <a href="#" class="dropdown-item"> Log Out</a>
+
+                            {% if not logged_user %}
+                            <a href="{% url 'login:login' %}" class="dropdown-item">Login</a>
+                            <a href="{% url 'login:register' %}" class="dropdown-item">Register</a>
+                            {% else %}
+                            <a href="{% url 'login:profile' %}" class="dropdown-item">My Account</a>
+                            <a href="#" class="dropdown-item">Wishlist</a>
+                            <a href="#" class="dropdown-item">My Cart</a>
+                            <a href="#" class="dropdown-item">Notifications</a>
+                            <a href="#" class="dropdown-item">Account Settings</a>
+                            <a href="{% url 'login:logout' %}" class="dropdown-item">Log Out</a>
+                            {% endif %}
+
                         </div>
                     </div>
+
                 </div>
             </div>
         </div>
@@ -460,69 +477,59 @@
                 </div>
                 <div class="tab-content">
                     <div id="tab-1" class="tab-pane fade show p-0 active">
-                        <div class="row g-4">
+                        <div class="row g-4 product">
 
                             {% for product in products %}
+                            <div class="col-lg-4">
+                                <div class="product-item rounded wow fadeInUp" data-wow-delay="0.1s">
 
-                            <div class="col-md-6 col-lg-4 col-xl-3">
-                                <div class="product-item rounded wow fadeInUp" data-wow-delay="0.3s">
+                                    {% with product.productvariant_set.first as variant %}
+                                    {% if variant %}
+
                                     <div class="product-item-inner border rounded">
-
-                                        {% with variant=product.productvariant_set.first %}
-                                        {% if variant %}
-
                                         <div class="product-item-inner-item">
 
-                                            <!-- Product Image -->
-                                            {% if variant.images.first %}
-                                            <img src="{{ variant.images.first.image.url }}"
-                                                class="img-fluid w-100 rounded-top" alt="{{ product.title }}">
+                                            {% with variant.images.first as image %}
+                                            {% if image %}
+                                            <img src="{{ image.image.url }}" class="img-fluid w-100 rounded-top" alt="">
                                             {% else %}
-                                            <img src="{% static 'img/default.png' %}"
-                                                class="img-fluid w-100 rounded-top">
+                                            <img src="{% static 'img/product-3.png' %}"
+                                                class="img-fluid w-100 rounded-top" alt="">
                                             {% endif %}
+                                            {% endwith %}
 
-                                            <div class="product-sale">New</div>
-
+                                            <div class="product-new">New</div>
                                             <div class="product-details">
-                                                <a href="#"><i class="fa fa-eye fa-1x"></i></a>
+                                                <a href="#">
+                                                    <i class="fa fa-eye fa-1x"></i>
+                                                </a>
                                             </div>
                                         </div>
 
                                         <div class="text-center rounded-bottom p-4">
-
-                                            <!-- Category -->
                                             <a href="#" class="d-block mb-2">
-                                                {{ product.category.name }}
+                                                {{ product.company.name }}
                                             </a>
 
-                                            <!-- Product Title -->
                                             <a href="#" class="d-block h4">
                                                 {{ product.title }}
                                             </a>
 
-                                            <!-- Price -->
                                             <span class="text-primary fs-5">
                                                 ₹{{ variant.price }}
                                             </span>
-
                                         </div>
-
-                                        {% endif %}
-                                        {% endwith %}
-
                                     </div>
 
                                     <div
                                         class="product-item-add border border-top-0 rounded-bottom text-center p-4 pt-0">
                                         <a href="#"
                                             class="btn btn-primary border-secondary rounded-pill py-2 px-4 mb-4">
-                                            <i class="fas fa-shopping-cart me-2"></i> Add To Cart
+                                            <i class="fas fa-shopping-cart me-2"></i>
+                                            Add To Cart
                                         </a>
 
                                         <div class="d-flex justify-content-between align-items-center">
-
-                                            <!-- Stars -->
                                             <div class="d-flex">
                                                 <i class="fas fa-star text-primary"></i>
                                                 <i class="fas fa-star text-primary"></i>
@@ -530,34 +537,29 @@
                                                 <i class="fas fa-star text-primary"></i>
                                                 <i class="fas fa-star"></i>
                                             </div>
-
-                                            <!-- Icons -->
-                                            <div class="d-flex">
-                                                <a href="#"
-                                                    class="text-primary d-flex align-items-center justify-content-center me-3">
-                                                    <span class="rounded-circle btn-sm-square border">
-                                                        <i class="fas fa-random"></i>
-                                                    </span>
-                                                </a>
-
-                                                <a href="#"
-                                                    class="text-primary d-flex align-items-center justify-content-center">
-                                                    <span class="rounded-circle btn-sm-square border">
-                                                        <i class="fas fa-heart"></i>
-                                                    </span>
-                                                </a>
-                                            </div>
-
                                         </div>
-
                                     </div>
+
+                                    {% endif %}
+                                    {% endwith %}
 
                                 </div>
                             </div>
-
+                            {% empty %}
+                            <div class="col-12 text-center">
+                                <h4>No products available</h4>
+                            </div>
                             {% endfor %}
 
-
+                            <!-- Pagination (you can later convert to Django pagination) -->
+                            <div class="col-12 wow fadeInUp" data-wow-delay="0.1s">
+                                <div class="pagination d-flex justify-content-center mt-5">
+                                    <a href="#" class="rounded">&laquo;</a>
+                                    <a href="#" class="active rounded">1</a>
+                                    <a href="#" class="rounded">2</a>
+                                    <a href="#" class="rounded">&raquo;</a>
+                                </div>
+                            </div>
 
                         </div>
                     </div>

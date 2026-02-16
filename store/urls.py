@@ -14,6 +14,11 @@ urlpatterns = [
     path("404/", views.er404, name="404"),
     path("bestseller/", views.bestseller, name="bestseller"),
     path("single/", views.single, name="single"),
-    
+    path('add-product/', views.add_product_step1, name='add_product_step1'),
+
+    path('add-product/step-2/', views.add_product_step2, name='add_product_step2'),
+
+    path('add-product/step-3/', views.add_product_step3, name='add_product_step3'),
+
 
 ]
