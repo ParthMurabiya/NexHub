@@ -1,0 +1,271 @@
+{% extends 'index.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+.profile-card {
+    border-radius: 18px;
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    transition: 0.3s;
+}
+
+.profile-card:hover {
+    transform: translateY(-3px);
+}
+
+.input-modern {
+    border-radius: 10px;
+    padding: 10px;
+}
+
+.btn-modern {
+    border-radius: 50px;
+    transition: 0.3s;
+}
+
+.btn-modern:hover {
+    transform: translateY(-2px);
+}
+
+.fade-in {
+    animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(10px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+</style>
+
+<!-- HEADER -->
+<div class="container-fluid page-header py-5">
+    <h1 class="text-center text-white display-6">Your Profile</h1>
+</div>
+
+<div class="container-fluid py-5 bg-light">
+    <div class="container">
+        <div class="row g-4">
+
+            <!-- LEFT -->
+            <div class="col-lg-6">
+                <div class="profile-card p-4 fade-in">
+
+                    <h4 class="mb-3 text-primary">Edit Profile</h4>
+
+<div id="msgBox"></div>
+
+                    <!-- 🔔 MESSAGES -->
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- 🔐 VERIFY SECTION -->
+                    {% if not is_verified %}
+                    <div class="alert alert-warning d-flex justify-content-between align-items-center">
+                        <div>
+                            🔐 Verify your email to unlock editing
+                        </div>
+
+                        <form method="POST">
+                            {% csrf_token %}
+                            <button name="send_otp" class="btn btn-dark btn-sm btn-modern">
+                                Send OTP
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- OTP INPUT -->
+                    <form method="POST" class="mb-3">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            <input type="text" name="otp" class="form-control input-modern"
+                                   placeholder="Enter OTP">
+                            <button name="verify_otp" class="btn btn-success btn-modern">
+                                Verify
+                            </button>
+                        </div>
+                    </form>
+                    {% else %}
+                        <div class="alert alert-success">
+                            ✅ Email verified — You can edit your profile
+                        </div>
+                    {% endif %}
+
+                    <!-- 🧾 PROFILE FORM -->
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <!-- NAME -->
+                        <div class="mb-3">
+                            <label class="form-label">Name</label>
+                            <input type="text" name="name"
+                                   value="{{ user.name }}"
+                                   class="form-control input-modern"
+                                   {% if not is_verified %}readonly{% endif %}>
+                        </div>
+
+                        <!-- EMAIL -->
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email"
+                                   value="{{ user.email }}"
+                                   class="form-control input-modern"
+                                   readonly>
+                        </div>
+
+                        <!-- MOBILE -->
+                        <div class="mb-3">
+                            <label class="form-label">Mobile</label>
+
+                            {% if user.mobile %}
+                                <input type="text"
+                                       value="{{ user.mobile }}"
+                                       class="form-control input-modern"
+                                       readonly>
+                            {% else %}
+                                <input type="text" name="mobile"
+                                       class="form-control input-modern"
+                                       placeholder="Enter mobile number"
+                                       {% if not is_verified %}readonly{% endif %}>
+                            {% endif %}
+                        </div>
+
+                        <!-- SAVE -->
+                        <button name="save_profile"
+                                class="btn btn-primary w-100 btn-modern py-2"
+                                {% if not is_verified %}disabled{% endif %}>
+                            Save Changes
+                        </button>
+
+                    </form>
+                </div>
+            </div>
+
+            <!-- RIGHT -->
+            <div class="col-lg-6">
+                <div class="profile-card p-4 fade-in">
+
+                    <h4 class="mb-4 text-primary">Account Details</h4>
+
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Email</span>
+                            <strong>{{ user.email }}</strong>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Name</span>
+                            <strong>{{ user.name }}</strong>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Mobile</span>
+                            <strong>{{ user.mobile }}</strong>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Role</span>
+                            <strong>{{ user.get_role_display }}</strong>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Joined</span>
+                            <strong>{{ user.date_joined|date:"d M Y" }}</strong>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Last Login</span>
+                            <strong>{{ user.last_login|date:"d M Y H:i" }}</strong>
+                        </li>
+                    </ul>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script>
+function showMsg(message, type="info") {
+    const msgBox = document.getElementById("msgBox");
+    msgBox.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+}
+
+function sendOTP() {
+    fetch("", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: new URLSearchParams({
+            action: "send_otp"
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        showMsg(data.message, data.status === "success" ? "success" : "danger");
+    });
+}
+
+function verifyOTP() {
+    let otp = document.getElementById("otpInput").value;
+
+    fetch("", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: new URLSearchParams({
+            action: "verify_otp",
+            otp: otp
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        showMsg(data.message, data.status === "verified" ? "success" : "danger");
+
+        if (data.status === "verified") {
+            document.getElementById("otpSection").style.display = "none";
+            document.getElementById("saveBtn").disabled = false;
+
+            document.querySelectorAll(".editable").forEach(el => {
+                el.removeAttribute("readonly");
+            });
+        }
+    });
+}
+
+function saveProfile() {
+    let name = document.getElementById("nameInput").value;
+    let mobile = document.getElementById("mobileInput")?.value;
+
+    fetch("", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: new URLSearchParams({
+            action: "save_profile",
+            name: name,
+            mobile: mobile
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        showMsg(data.message, data.status === "saved" ? "success" : "danger");
+    });
+}
+</script>
+{% endblock %}

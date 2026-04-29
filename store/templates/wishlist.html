@@ -1,0 +1,248 @@
+{% extends 'index.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+.wishlist-btn {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 10;
+    background: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+.wishlist-btn:hover {
+    transform: scale(1.1);
+}
+</style>
+
+<!-- HEADER -->
+<div class="container-fluid page-header py-5">
+    <h1 class="text-center text-white display-6">My Wishlist ❤️</h1>
+</div>
+
+<!-- PRODUCTS -->
+<div class="container py-5">
+    
+    <!-- 🔥 IMPORTANT: product class added -->
+    <div class="row g-4 product" id="wishlist-container">
+
+        {% for item in wishlist_items %}
+        {% with item.product as product %}
+        {% with product.variants.first as variant %}
+
+        <div class="col-lg-4 wishlist-card" id="product-{{ product.id }}">
+            <div class="product-item rounded">
+
+                {% if variant %}
+                <div class="product-item-inner border rounded">
+
+                    <div class="product-item-inner-item">
+
+                        {% with variant.images.first as image %}
+                        {% if image %}
+                        <img src="{{ image.image.url }}" class="img-fluid w-100 rounded-top">
+                        {% else %}
+                        <img src="{% static 'img/product-3.png' %}" class="img-fluid w-100 rounded-top">
+                        {% endif %}
+                        {% endwith %}
+
+                        <!-- ❤️ REMOVE -->
+                        <button class="wishlist-btn" data-id="{{ product.id }}">
+                            ❤️
+                        </button>
+
+                        <!-- SAME BADGE -->
+                        <div class="product-new">Saved</div>
+
+                        <!-- 🔥 THIS NOW WORKS -->
+                        <div class="product-details">
+                            <a href="{% url 'store:product_detail' product.id %}">
+                                <i class="fa fa-eye"></i>
+                            </a>
+                        </div>
+
+                    </div>
+
+                    <div class="text-center rounded-bottom p-4">
+                        <a href="#" class="d-block mb-2">
+                            {{ product.company.name }}
+                        </a>
+
+                        <a href="{% url 'store:product_detail' product.id %}">
+                            {{ product.title }}
+                        </a>
+
+                        <span class="text-primary fs-5">
+                            ₹{{ variant.price }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- FOOTER -->
+                <div class="product-item-add border border-top-0 rounded-bottom text-center p-4 pt-0">
+                   <button class="btn btn-primary add-to-cart-btn"
+        data-variant="{{ variant.id }}"
+        data-product="{{ product.id }}">
+    <i class="fas fa-shopping-cart me-2"></i>
+    Add To Cart
+</button>
+                </div>
+
+                {% endif %}
+
+            </div>
+        </div>
+
+        {% endwith %}
+        {% endwith %}
+        {% empty %}
+
+        <!-- INITIAL EMPTY -->
+        <div class="col-12 text-center" id="empty-initial">
+            <h4>Your wishlist is empty ❤️</h4>
+            <a href="{% url 'store:shop' %}" class="btn btn-primary mt-3">
+                Continue Shopping
+            </a>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- DYNAMIC EMPTY -->
+    <div id="empty-message" class="text-center mt-5" style="display:none;">
+        <h4>Your wishlist is empty ❤️</h4>
+        <a href="{% url 'store:shop' %}" class="btn btn-primary mt-3">
+            Continue Shopping
+        </a>
+    </div>
+
+</div>
+
+<!-- AJAX -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // =========================
+    // ❤️ REMOVE FROM WISHLIST
+    // =========================
+    document.querySelectorAll(".wishlist-btn").forEach(btn => {
+        btn.addEventListener("click", function () {
+
+            let productId = this.dataset.id;
+            let card = document.getElementById(`product-${productId}`);
+
+            fetch(`/wishlist/toggle/${productId}/`)
+                .then(res => res.json())
+                .then(data => {
+
+                    // 🔥 Update wishlist count (navbar)
+                    let countEl = document.getElementById("wishlist-count");
+                    if (countEl) {
+                        countEl.innerText = data.wishlist_count;
+                    }
+
+                    if (data.status === "removed") {
+                        card.style.transition = "0.3s";
+                        card.style.opacity = "0";
+
+                        setTimeout(() => {
+                            card.remove();
+
+                            // 🔥 Empty state check
+                            if (document.querySelectorAll(".wishlist-card").length === 0) {
+                                let emptyInitial = document.getElementById("empty-initial");
+                                if (emptyInitial) emptyInitial.style.display = "none";
+
+                                document.getElementById("empty-message").style.display = "block";
+                            }
+
+                        }, 300);
+                    }
+                });
+        });
+    });
+
+
+    // =========================
+    // 🛒 ADD TO CART FROM WISHLIST
+    // =========================
+    document.querySelectorAll(".add-to-cart-btn").forEach(btn => {
+        btn.addEventListener("click", function () {
+
+            let variantId = this.dataset.variant;
+            let productId = this.dataset.product;
+            let button = this;
+
+            fetch("{% url 'store:ajax_add_to_cart' %}", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": "{{ csrf_token }}",
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: `variant_id=${variantId}`
+            })
+            .then(res => res.json())
+            .then(data => {
+
+                if (data.success) {
+
+                    // 🔥 Update cart count
+                    let cartCount = document.getElementById("cart-count");
+                    if (cartCount) {
+                        cartCount.innerText = data.cart_count;
+                    }
+
+                    // 🔥 Remove from wishlist automatically
+                    fetch(`/wishlist/toggle/${productId}/`)
+                        .then(res => res.json())
+                        .then(data => {
+
+                            // update wishlist count
+                            let countEl = document.getElementById("wishlist-count");
+                            if (countEl) {
+                                countEl.innerText = data.wishlist_count;
+                            }
+
+                            let card = document.getElementById(`product-${productId}`);
+
+                            if (card) {
+                                card.style.transition = "0.3s";
+                                card.style.opacity = "0";
+
+                                setTimeout(() => {
+                                    card.remove();
+
+                                    // 🔥 Empty state check
+                                    if (document.querySelectorAll(".wishlist-card").length === 0) {
+                                        let emptyInitial = document.getElementById("empty-initial");
+                                        if (emptyInitial) emptyInitial.style.display = "none";
+
+                                        document.getElementById("empty-message").style.display = "block";
+                                    }
+
+                                }, 300);
+                            }
+                        });
+
+                    // 🔥 Button feedback
+                    button.innerHTML = "✅ Added";
+                    button.disabled = true;
+                }
+            });
+        });
+    });
+
+});
+</script>
+{% endblock %}

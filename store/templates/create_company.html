@@ -1,0 +1,241 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Company Management</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body { background:#f4f6f9; }
+
+        .sidebar {
+            width:240px;
+            background:#111827;
+            min-height:100vh;
+            padding:20px;
+            position:fixed;
+            color:white;
+        }
+
+        .sidebar a {
+            display:block;
+            padding:10px;
+            text-decoration:none;
+            color:#cbd5e1;
+            border-radius:6px;
+            margin-bottom:6px;
+        }
+
+        .sidebar a:hover {
+            background:#2563eb;
+            color:white;
+        }
+
+        .sidebar a.active {
+            background:#2563eb;
+            color:white;
+            font-weight:600;
+        }
+
+        .content {
+            margin-left:260px;
+            padding:30px;
+        }
+
+        .card-box {
+            border-radius:12px;
+            padding:20px;
+            background:white;
+            box-shadow:0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom:20px;
+        }
+
+        img.logo {
+            height:40px;
+            width:40px;
+            object-fit:cover;
+            border-radius:6px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+<div class="sidebar">
+    <h4 class="text-warning">Marketplace</h4>
+
+    <a href="{% url 'store:index' %}"
+       class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}">
+        Home
+    </a>
+
+    <a href="{% url 'store:admin_dashboard' %}"
+       class="{% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+        Dashboard
+    </a>
+
+    <a href="{% url 'store:add_product' %}"
+       class="{% if request.resolver_match.url_name == 'add_product' %}active{% endif %}">
+        Add Product
+    </a>
+
+    <a href="{% url 'store:create_coupon' %}"
+       class="{% if request.resolver_match.url_name == 'create_coupon' %}active{% endif %}">
+        Create Coupon
+    </a>
+
+        <a href="{% url 'store:category_attribute' %}"
+       class="{% if request.resolver_match.url_name == 'category_attribute' %}active{% endif %}">
+        Category & Attribute
+    </a>
+
+    <a href="{% url 'store:ca_attribute' %}"
+       class="{% if request.resolver_match.url_name == 'ca_attribute' %}active{% endif %}">
+        Map Category & Attribute
+    </a>
+
+
+    {% if request.user.is_staff or request.user.is_superuser %}
+        <a href="{% url 'store:seller_management' %}"
+           class="{% if request.resolver_match.url_name == 'seller_management' %}active{% endif %}">
+            Seller Management
+        </a>
+    {% endif %}
+
+    {% if request.user.is_superuser %}
+        <a href="{% url 'store:create_company' %}"
+           class="{% if request.resolver_match.url_name == 'create_company' %}active{% endif %}">
+            Add Company
+        </a>
+    {% endif %}
+</div>
+
+<!-- ================= CONTENT ================= -->
+<div class="content">
+
+    <!-- ================= COMPANY LIST ================= -->
+    <div class="card-box">
+        <h5 class="mb-3">All Companies</h5>
+
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Logo</th>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for company in companies %}
+                <tr>
+
+                    <!-- Logo -->
+                    <td>
+                        {% if company.logo %}
+                            <img src="{{ company.logo.url }}" class="logo">
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <!-- Name -->
+                    <td>{{ company.name }}</td>
+
+                    <!-- Status -->
+                    <td>
+                        {% if company.approved %}
+                            <span class="badge bg-success">Approved</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Actions -->
+                    <td>
+
+                        <!-- Approve -->
+                        {% if not company.approved and request.user.is_staff %}
+                            <a href="{% url 'store:approve_company' company.id %}"
+                               class="btn btn-sm btn-success">
+                                Approve
+                            </a>
+                        {% endif %}
+
+                        <!-- Edit -->
+                        {% if request.user.is_superuser or company.created_by == request.user.seller %}
+                            <a href="{% url 'store:create_company' %}?edit={{ company.id }}"
+                            class="btn btn-sm btn-warning">
+                                Edit
+                            </a>
+                        {% endif %}
+
+                        <!-- Delete -->
+                        {% if request.user.is_staff or company.created_by == request.user.seller %}
+                            <a href="{% url 'store:delete_company' company.id %}"
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Are you sure you want to delete this company?')">
+                                Delete
+                            </a>
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center">
+                        No companies found
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ================= ADD COMPANY ================= -->
+    <h2 class="mb-4">Add Company</h2>
+
+    <div class="card-box">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Company Name</label>
+                <input type="text" name="name" class="form-control"
+       value="{{ edit_company.name|default:'' }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Description</label>
+                <textarea name="description" class="form-control">
+{{ edit_company.description|default:'' }}
+</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Logo</label>
+                <input type="file" name="logo" class="form-control">
+            </div>
+
+<button type="submit" class="btn btn-success">
+    {% if edit_company %}
+        Update Company
+    {% else %}
+        Create Company
+    {% endif %}
+</button>
+
+            <a href="{% url 'store:admin_dashboard' %}" class="btn btn-secondary">
+                Back
+            </a>
+        </form>
+    </div>
+
+</div>
+
+</body>
+</html>

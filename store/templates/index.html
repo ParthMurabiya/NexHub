@@ -1,0 +1,1088 @@
+{% load static %}
+
+<head>
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <meta charset="utf-8">
+    <title>NexHub</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="electronics, fashion, shopping" name="keywords">
+    <meta content="Online shopping store" name="description">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Icon Fonts -->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Libraries CSS -->
+    <link rel="stylesheet" href="{% static 'lib/animate/animate.min.css' %}">
+    <link rel="stylesheet" href="{% static 'lib/owlcarousel/assets/owl.carousel.min.css' %}">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+
+    <!-- Main CSS (compiled from SCSS) -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+{% if show_profile_msg %}
+<div class="bg-warning-subtle border border-warning rounded-4 p-3 mb-4 d-flex justify-content-between align-items-center shadow-sm">
+    
+    <div>
+        <strong>🚀 Complete your profile</strong><br>
+        Add your mobile number to continue using all features.
+    </div>
+
+    <a href="{% url 'profile' %}" class="btn btn-dark rounded-pill px-3">
+        Complete →
+    </a>
+
+</div>
+{% endif %}
+
+<body>
+
+    <!-- Spinner Start -->
+    <div id="spinner"
+        class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+    </div>
+    <!-- Spinner End -->
+
+
+    <!-- Topbar Start -->
+    <div class="container-fluid px-5 d-none border-bottom d-lg-block">
+        <div class="row gx-0 align-items-center">
+            <div class="col-lg-4 text-center text-lg-start mb-lg-0">
+                <div class="d-inline-flex align-items-center" style="height: 45px;">
+                    <a href="#" class="text-muted me-2"> Help</a><small> / </small>
+                    <a href="#" class="text-muted mx-2"> Support</a><small> / </small>
+                    <a href="#" class="text-muted ms-2"> Contact</a>
+
+                </div>
+            </div>
+            <div class="col-lg-4 text-center d-flex align-items-center justify-content-center">
+                <small class="text-dark">Call Us:</small>
+                <a href="#" class="text-muted">+91 6354337536</a>
+            </div>
+
+            <div class="col-lg-4 text-center text-lg-end">
+                <div class="d-inline-flex align-items-center" style="height: 45px;">
+                    <div class="dropdown">
+                        <a href="#" class="dropdown-toggle text-muted ms-2" data-bs-toggle="dropdown">
+                            <small>
+                                <i class="fa fa-home me-2"></i>
+
+                                {% if request.user.is_authenticated %}
+                                {{ request.user.name}}
+                                {% else %}
+                                My Dashboard
+                                {% endif %}
+                            </small>
+                        </a>
+
+                        <div class="dropdown-menu rounded">
+                            {% if not request.user.is_authenticated %}
+                            <a href="{% url 'login:login' %}" class="dropdown-item">Login</a>
+                            <a href="{% url 'login:register' %}" class="dropdown-item">Register</a>
+                            
+                            {% else %}
+                            <a href="{% url 'login:profile' %}" class="dropdown-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">My Account</a>
+                            <a href="{% url 'store:my_orders' %}" class="dropdown-item">My Orders</a>
+                            {% if not request.user.seller or not request.user.seller.approved %}
+                                <a href="{% url 'store:become_seller' %}" class="dropdown-item {% if request.resolver_match.url_name == 'become_seller' %}active{% endif %}">
+                                    Become Seller
+                                </a>
+                            {% endif %}
+                        
+                            <a href="{% url 'login:logout' %}" class="dropdown-item">Log Out</a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container-fluid px-5 py-4 d-none d-lg-block">
+        <div class="row gx-0 align-items-center text-center">
+            <div class="col-md-4 col-lg-3 text-center text-lg-start">
+                <div class="d-inline-flex align-items-center">
+                    <a href="" class="navbar-brand p-0">
+                        <h1 class="display-5 text-primary m-0"><i
+                                class="fas fa-shopping-bag text-secondary me-2"></i>NexHub</h1>
+                        <!-- <img src="{% static 'img/logo.png' %}" alt="Logo"> -->
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-md-4 col-lg-6 text-center">
+    <div class="position-relative ps-4">
+
+        <form method="GET" action="{% url 'store:search' %}" class="w-100 m-0" onsubmit="return validateSearch()">
+            <div class="d-flex border rounded-pill overflow-hidden">
+
+                <!-- 🔍 Input -->
+                <div class="position-relative w-100">
+
+    <input 
+        name="q"
+        value="{{ request.GET.q }}"
+        class="form-control border-0 w-100 py-3 px-4"
+        type="text"
+        placeholder="Search Looking For?"
+        style="box-shadow: none;"
+    >
+
+    {% if request.GET.q %}
+    <!-- ❌ Clear Button -->
+    <a href="{% url 'store:index' %}" 
+       class="position-absolute top-50 end-0 translate-middle-y me-3 text-muted"
+       style="text-decoration: none; font-size: 18px;">
+        ✖
+    </a>
+    {% endif %}
+
+</div>
+                <button 
+                    type="submit"
+                    class="btn btn-primary px-4"
+                    style="border-radius: 0;"
+                >
+                    <i class="fas fa-search"></i>
+                </button>
+
+            </div>
+        </form>
+
+    </div>
+</div>
+<div id="search-error" 
+     class="text-danger mt-2 small text-start ps-4 d-none">
+    Please enter something to search 🔍
+</div>
+<div id="search-toast" 
+     class="position-fixed top-0 end-0 p-3" 
+     style="z-index: 9999; display: none;">
+
+    <div class="bg-danger text-white px-4 py-2 rounded shadow">
+        Please enter something to search 🔍
+    </div>
+
+</div>
+            <div class="col-md-4 col-lg-3 text-center text-lg-end">
+                <div class="d-inline-flex align-items-center">
+                    <a href="{% url 'store:wishlist' %}" 
+   class="text-muted d-flex align-items-center justify-content-center me-3 position-relative">
+
+    <span class="rounded-circle btn-md-square border">
+        <i class="fas fa-heart"></i>
+    </span>
+
+    <!-- COUNT -->
+   <span id="wishlist-count"
+      class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+    {{ wishlist_count|default:0 }}
+</span>
+</a>
+                   <a href="{% url 'store:cart_page' %}" 
+                        class="text-muted d-flex align-items-center justify-content-center position-relative">
+
+                            <span class="rounded-circle btn-md-square border">
+                                <i class="fas fa-shopping-cart"></i>
+                            </span>
+
+                            <!-- COUNT -->
+                            <span id="cart-count"
+                                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                {{ cart_count|default:0 }}
+                            </span>
+
+                            <!-- TOTAL -->
+                            <span id="cart-total" class="text-dark ms-2">
+                                ₹{{ cart_total|default:"0.00" }}
+                            </span>
+                        </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Topbar End -->
+
+    <!-- Navbar & Hero Start -->
+    <div class="container-fluid nav-bar p-0">
+        <div class="row gx-0 bg-primary px-5 align-items-center">
+            <div class="col-lg-3 d-none d-lg-block">
+                <nav class="navbar navbar-light position-relative" style="width: 250px;">
+                    
+                </nav>
+            </div>
+            <div class="col-12 col-lg-9">
+                <nav class="navbar navbar-expand-lg navbar-light bg-primary ">
+                    <a href="" class="navbar-brand d-block d-lg-none">
+                        <h1 class="display-5 text-secondary m-0"><i
+                                class="fas fa-shopping-bag text-white me-2"></i>Electro</h1>
+                        <!-- <img src="{% static 'img/logo.png' %}" alt="Logo"> -->
+                    </a>
+                    <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#navbarCollapse">
+                        <span class="fa fa-bars fa-1x"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarCollapse">
+                        <div class="navbar-nav ms-auto py-0">
+                            <a href="{% url 'store:index' %}"
+                                class="nav-item nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}">Home</a>
+                            {% if user.is_authenticated %}
+
+                            {% if user.is_superuser or user.is_staff %}
+                            <a href="{% url 'store:admin_dashboard' %}"
+                                class="nav-item nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+                                Admin Panel
+                            </a>
+
+                            {% elif user.seller %}
+                            <a href="{% url 'store:admin_dashboard' %}"
+                                class="nav-item nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+                                Seller Panel
+                            </a>
+                            {% endif %}
+
+                            {% endif %}
+                            <a href="{% url 'store:shop' %}"
+                                class="nav-item nav-link {% if request.resolver_match.url_name == 'shop' %}active{% endif %} ">Shop</a>
+                            
+                            <div class="nav-item dropdown">
+                                <!-- <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Pages</a> -->
+                                <div class="dropdown-menu m-0">
+                                    <a href="{% url 'store:bestseller' %}"
+                                        class="dropdown-item {% if request.resolver_match.url_name == 'bestseller' %}active{% endif %}">Bestseller</a>
+                                    <a href="{% url 'store:cart_page' %}"
+                                        class="dropdown-item {% if request.resolver_match.url_name == 'cart' %}active{% endif %}">Cart</a>
+                                    <a href="{% url 'store:my_orders' %}"
+                                        class="dropdown-item {% if request.resolver_match.url_name == 'my_orders' %}active{% endif %}">My Orders</a>
+                                    <a href="{% url 'store:checkout' %}"
+                                        class="dropdown-item {% if request.resolver_match.url_name == 'checkout' %}active{% endif %}">Checkout</a>
+                                    <a href="{% url 'store:404' %}"
+                                        class="dropdown-item {% if request.resolver_match.url_name == '404' %}active{% endif %}">404
+                                        Page</a>
+                                </div>
+                            </div>
+                            <a href="{% url 'store:about' %}" class="nav-item nav-link me-2">About Us</a>
+                            <div class="nav-item dropdown d-block d-lg-none mb-3">
+                                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">All Category</a>
+                                <div class="dropdown-menu m-0">
+                                    <ul class="list-unstyled categories-bars">
+                                        <li>
+                                            <div class="categories-bars-item">
+                                                <a href="#">Accessories</a>
+                                                <span>(3)</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="categories-bars-item">
+                                                <a href="#">Electronics & Computer</a>
+                                                <span>(5)</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="categories-bars-item">
+                                                <a href="#">Laptops & Desktops</a>
+                                                <span>(2)</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="categories-bars-item">
+                                                <a href="#">Mobiles & Tablets</a>
+                                                <span>(8)</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="categories-bars-item">
+                                                <a href="#">SmartPhone & Smart TV</a>
+                                                <span>(5)</span>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </nav>
+            </div>
+        </div>
+    </div>
+    <!-- Navbar & Hero End -->
+    {% block content %}
+    <!-- Carousel Start -->
+    <div class="container-fluid carousel bg-light px-0">
+        <div class="row g-0 justify-content-end">
+    <div class="col-12 col-lg-7 col-xl-9">
+        <div class="header-carousel owl-carousel bg-light py-5">
+
+            {% for product in products %}
+            <div class="header-carousel-item">
+
+                <a href="{% url 'store:product_detail' product.id %}">
+                    <div class="bg-primary rounded position-relative overflow-hidden">
+
+                        {% with variant=product.first_available_variant %}
+                            {% if variant and variant.images.first %}
+                                <img src="{{ variant.images.first.image.url }}" class="img-fluid w-100 rounded">
+                            {% else %}
+                                <img src="{% static 'img/default.png' %}" class="img-fluid w-100 rounded">
+                            {% endif %}
+                        {% endwith %}
+
+                        <div class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center p-4"
+                            style="background: rgba(255, 255, 255, 0.5);">
+
+                            <h3 class="display-5 text-primary">
+                                {{ product.title }}
+                            </h3>
+
+                            {% with variant=product.first_available_variant %}
+                                {% if variant %}
+                                    <p class="fs-4 text-muted">
+                                        ₹{{ variant.price }}
+                                    </p>
+                                {% else %}
+                                    <p class="fs-4 text-muted">Out of stock</p>
+                                {% endif %}
+                            {% endwith %}
+
+                            <a href="{% url 'store:product_detail' product.id %}"
+                            class="btn btn-primary rounded-pill align-self-start py-2 px-4">
+                                Shop Now
+                            </a>
+
+                        </div>
+
+                    </div>
+                </a>
+
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+            <div class="col-12 col-lg-5 col-xl-3 wow fadeInRight" data-wow-delay="0.1s">
+{% if top_product %}
+{% with variant=top_product.first_available_variant %}
+
+<div class="carousel-header-banner h-100">
+
+    <!-- 🖼 PRODUCT IMAGE -->
+    {% if variant and variant.images.first %}
+        <img src="{{ variant.images.first.image.url }}" 
+             class="img-fluid w-100 h-100" style="object-fit: cover;">
+    {% else %}
+        <img src="{% static 'img/header.jpg' %}" 
+             class="img-fluid w-100 h-100" style="object-fit: cover;">
+    {% endif %}
+
+    <!-- 🏆 BADGE -->
+    <div class="carousel-banner-offer">
+        <p class="bg-warning text-dark rounded fs-5 py-2 px-4 mb-0 me-3">
+            🏆 Bestseller
+        </p>
+        {% if variant %}
+        <p class="text-primary fs-5 fw-bold mb-0">
+            Sold {{ top_product.total_sold }}+
+        </p>
+        {% endif %}
+    </div>
+
+    <!-- 📦 CONTENT -->
+    <div class="carousel-banner">
+        <div class="carousel-banner-content text-center p-4">
+
+            <a href="{% url 'store:product_detail' top_product.id %}" class="d-block mb-2">
+                {{ top_product.category.name }}
+            </a>
+
+            <a href="{% url 'store:product_detail' top_product.id %}" class="d-block text-white fs-3">
+                {{ top_product.title }}
+            </a>
+
+            {% if variant %}
+                <span class="text-primary fs-5">
+                    ₹{{ variant.price }}
+                </span>
+            {% endif %}
+
+        </div>
+
+        <!-- 🛒 ADD TO CART -->
+        {% if variant and variant.stock > 0 %}
+        <form method="POST" action="{% url 'store:add_to_cart' %}">
+            {% csrf_token %}
+            <input type="hidden" name="variant_id" value="{{ variant.id }}">
+            <input type="hidden" name="quantity" value="1">
+
+            <button class="btn btn-primary rounded-pill py-2 px-4">
+                🛒 Add To Cart
+            </button>
+        </form>
+        {% else %}
+            <button class="btn btn-secondary rounded-pill py-2 px-4" disabled>
+                Out of Stock
+            </button>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endwith %}
+{% endif %}
+            </div>
+        </div>
+    </div>
+    <!-- Carousel End -->
+
+    <!-- Searvices Start -->
+    <div class="container-fluid px-0">
+        <div class="row g-0">
+            <div class="col-6 col-md-4 col-lg-2 border-start border-end wow fadeInUp" data-wow-delay="0.1s">
+                <div class="p-4">
+                    <div class="d-inline-flex align-items-center">
+                        <i class="fa fa-sync-alt fa-2x text-primary"></i>
+                        <div class="ms-4">
+                            <h6 class="text-uppercase mb-2">Free Return</h6>
+                            <p class="mb-0">30 days money back guarantee!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 border-end wow fadeInUp" data-wow-delay="0.2s">
+                <div class="p-4">
+                    <div class="d-flex align-items-center">
+                        <i class="fab fa-telegram-plane fa-2x text-primary"></i>
+                        <div class="ms-4">
+                            <h6 class="text-uppercase mb-2">Free Shipping</h6>
+                            <p class="mb-0">Free shipping on all order</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 border-end wow fadeInUp" data-wow-delay="0.3s">
+                <div class="p-4">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-life-ring fa-2x text-primary"></i>
+                        <div class="ms-4">
+                            <h6 class="text-uppercase mb-2">Support 24/7</h6>
+                            <p class="mb-0">We support online 24 hrs a day</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 border-end wow fadeInUp" data-wow-delay="0.4s">
+                <div class="p-4">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-credit-card fa-2x text-primary"></i>
+                        <div class="ms-4">
+                            <h6 class="text-uppercase mb-2">Receive Gift Card</h6>
+                            <p class="mb-0">Recieve gift all over oder $50</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 border-end wow fadeInUp" data-wow-delay="0.5s">
+                <div class="p-4">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-lock fa-2x text-primary"></i>
+                        <div class="ms-4">
+                            <h6 class="text-uppercase mb-2">Secure Payment</h6>
+                            <p class="mb-0">We Value Your Security</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 border-end wow fadeInUp" data-wow-delay="0.6s">
+                <div class="p-4">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-blog fa-2x text-primary"></i>
+                        <div class="ms-4">
+                            <h6 class="text-uppercase mb-2">Online Service</h6>
+                            <p class="mb-0">Free return products in 30 days</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Searvices End -->
+
+    <!-- Products Offer Start -->
+    <div class="container-fluid bg-light py-5">
+    <div class="container">
+        <div class="row g-4">
+
+            {% for product in random_products %}
+            <div class="col-lg-6">
+
+                <a href="{% url 'store:product_detail' product.id %}"
+                   class="d-flex align-items-center justify-content-between border bg-white rounded p-4">
+
+                    <div>
+                        <p class="text-muted mb-3">
+                            Find The Best {{ product.title }} for You!
+                        </p>
+
+                        <h3 class="text-primary">
+                            {{ product.title|truncatechars:15 }}
+                        </h3>
+
+                        {% with variant=product.first_available_variant %}
+                            {% if variant %}
+                                <h1 class="display-6 text-secondary mb-0">
+                                    ₹{{ variant.price }}
+                                </h1>
+                            {% else %}
+                                <h5 class="text-danger">Out of stock</h5>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+
+                    {% with variant=product.first_available_variant %}
+                        {% if variant and variant.images.first %}
+                            <img src="{{ variant.images.first.image.url }}" 
+                                 class="img-fluid" style="max-height:120px;">
+                        {% else %}
+                            <img src="{% static 'img/default.png' %}" 
+                                 class="img-fluid" style="max-height:120px;">
+                        {% endif %}
+                    {% endwith %}
+
+                </a>
+
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</div>
+
+    <!-- Product Banner Start -->
+ <div class="container-fluid py-5">
+    <div class="container">
+        <div class="row g-4">
+
+            <!-- 🟢 IN STOCK -->
+<div class="col-lg-6">
+    {% if in_stock_product %}
+    <a href="{% url 'store:product_detail' in_stock_product.id %}">
+        <div class="bg-dark rounded position-relative overflow-hidden stock-banner">
+
+            {% with variant=in_stock_product.first_available_variant %}
+                {% if variant and variant.images.first %}
+                    <img src="{{ variant.images.first.image.url }}" class="img-fluid w-100">
+                {% else %}
+                    <img src="{% static 'img/default.png' %}" class="img-fluid w-100">
+                {% endif %}
+            {% endwith %}
+
+            <!-- 🔥 Overlay -->
+            <div class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center p-4"
+                 style="background: linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0.2));">
+
+                <h5 class="text-warning fw-bold">⚡ Deal of the Day</h5>
+
+                <h3 class="text-white">
+                    {{ in_stock_product.title }}
+                </h3>
+
+                {% with variant=in_stock_product.first_available_variant %}
+                    <p class="fs-5 text-light mb-1">
+                        ₹{{ variant.price }}
+                    </p>
+                {% endwith %}
+
+                <p class="text-light small">
+                    Limited time offer ⏳
+                </p>
+
+                <div>
+                    <span class="badge bg-danger px-3 py-2">
+                        Save Big Today!
+                    </span>
+                </div>
+            </div>
+        </div>
+    </a>
+    {% endif %}
+</div>
+
+            <!-- 🔴 OUT / LOW STOCK -->
+<div class="col-lg-6">
+    {% if low_stock_product %}
+    <a href="{% url 'store:product_detail' low_stock_product.id %}">
+        <div class="bg-danger rounded position-relative overflow-hidden stock-banner">
+
+            {% with variant=low_stock_product.first_available_variant %}
+                {% if variant and variant.images.first %}
+                    <img src="{{ variant.images.first.image.url }}" class="img-fluid w-100">
+                {% else %}
+                    <img src="{% static 'img/default.png' %}" class="img-fluid w-100">
+                {% endif %}
+            {% endwith %}
+
+            <div class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center p-4"
+                 style="background: rgba(0,0,0,0.5);">
+
+                <h5 class="text-warning fw-bold">Hurry! Limited Stock ⚡</h5>
+
+                <h3 class="text-white">
+                    {{ low_stock_product.title }}
+                </h3>
+
+                <p class="text-light">
+                    Only {{ variant.stock }} left!
+                </p>
+            </div>
+        </div>
+    </a>
+    {% endif %}
+</div>
+
+        </div>
+    </div>
+</div>
+    <!-- Product Banner End -->
+
+    <!-- Product List Satrt -->
+<div class="container-fluid products productList overflow-hidden">
+    <div class="container products-mini py-5">
+
+        <div class="mx-auto text-center mb-5" style="max-width: 900px;">
+            <h4 class="text-primary border-bottom border-primary border-2 d-inline-block p-2">
+                Products
+            </h4>
+            <h1 class="mb-0 display-3">All Product Items</h1>
+        </div>
+
+        <div class="productList-carousel owl-carousel pt-4">
+
+            {% for product in products %}
+            <div class="productImg-carousel productList-item">
+
+                <div class="productImg-item products-mini-item border">
+                    <div class="row g-0">
+
+                        <!-- 🖼 IMAGE -->
+                        <div class="col-5">
+                            <div class="products-mini-img border-end h-100">
+
+                                {% with variant=product.first_available_variant %}
+                                    {% if variant and variant.images.first %}
+                                        <img src="{{ variant.images.first.image.url }}"
+                                             class="img-fluid w-100 h-100">
+                                    {% else %}
+                                        <img src="{% static 'img/product-4.png' %}"
+                                             class="img-fluid w-100 h-100">
+                                    {% endif %}
+                                {% endwith %}
+
+                                <div class="products-mini-icon rounded-circle bg-primary">
+                                    <a href="{% url 'store:product_detail' product.id %}"><i class="fa fa-eye text-white"></i></a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 📦 CONTENT -->
+                        <div class="col-7">
+                            <div class="products-mini-content p-3">
+
+                                <!-- Category -->
+                                <a href="{% url 'store:product_detail' product.id %}" class="d-block mb-2">
+                                    {{ product.category.name }}
+                                </a>
+
+                                <!-- Title -->
+                                <a href="{% url 'store:product_detail' product.id %}" class="d-block h5">
+                                    {{ product.title }}
+                                </a>
+
+                                <!-- 💰 PRICE -->
+                                {% with variant=product.first_available_variant %}
+                                    {% if variant %}
+                                        <span class="text-primary fs-5">
+                                            ₹{{ variant.price }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-danger">Out of Stock</span>
+                                    {% endif %}
+                                {% endwith %}
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- 🛒 ACTIONS -->
+                    <div class="products-mini-add border p-3">
+
+                        {% with variant=product.first_available_variant %}
+                            {% if variant and variant.stock > 0 %}
+                                <form action="{% url 'store:add_to_cart' %}" method="POST">
+                                    {% csrf_token %}
+                                    
+                                    <input type="hidden" name="variant_id" value="{{ variant.id }}">
+                                    <input type="hidden" name="quantity" value="1">
+
+                                    <button type="submit"
+                                        class="btn btn-primary border-secondary rounded-pill py-2 px-4">
+                                        <i class="fas fa-shopping-cart me-2"></i> Add To Cart
+                                    </button>
+                                </form>
+                            {% else %}
+                                <button class="btn btn-secondary rounded-pill py-2 px-4" disabled>
+                                    Out of Stock
+                                </button>
+                            {% endif %}
+                        {% endwith %}
+
+                        <div class="d-flex">
+                            <a href="#" class="text-primary d-flex align-items-center justify-content-center me-3">
+                                <span class="rounded-circle btn-sm-square border">
+                                    <i class="fas fa-random"></i>
+                                </span>
+                            </a>
+
+                            <a href="#" class="text-primary d-flex align-items-center justify-content-center">
+                                <span class="rounded-circle btn-sm-square border">
+                                    <i class="fas fa-heart"></i>
+                                </span>
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+            {% empty %}
+                <p class="text-center">No products available</p>
+            {% endfor %}
+
+        </div>
+    </div>
+</div>
+    <!-- Product List End -->
+
+    <!-- Bestseller Products Start -->
+    <div class="container-fluid products pb-5">
+        <div class="container products-mini py-5">
+            <div class="mx-auto text-center mb-5" style="max-width: 700px;">
+                <h4 class="text-primary mb-4 border-bottom border-primary border-2 d-inline-block p-2 title-border-radius wow fadeInUp"
+                    data-wow-delay="0.1s">Bestseller Products</h4>
+                <p class="mb-0 wow fadeInUp" data-wow-delay="0.2s">Lorem ipsum dolor sit amet consectetur adipisicing
+                    elit. Modi, asperiores ducimus sint quos tempore officia similique quia? Libero, pariatur
+                    consectetur?</p>
+            </div>
+<div class="row g-4">
+
+{% for product in top_products %}
+<div class="col-md-6 col-lg-6 col-xl-4 wow fadeInUp">
+
+    <div class="products-mini-item border">
+
+        <div class="row g-0">
+
+            <div class="col-5">
+                <div class="products-mini-img border-end h-100">
+
+                    {% with variant=product.first_available_variant %}
+                        {% if variant and variant.images.first %}
+                            <img src="{{ variant.images.first.image.url }}" 
+                                 class="img-fluid w-100 h-100">
+                        {% else %}
+                            <img src="{% static 'img/product-1.png' %}" 
+                                 class="img-fluid w-100 h-100">
+                        {% endif %}
+                    {% endwith %}
+
+                </div>
+            </div>
+
+            <div class="col-7">
+                <div class="products-mini-content p-3">
+
+                    <a href="#" class="d-block mb-2">
+                        {{ product.category.name }}
+                    </a>
+
+                    <a href="#" class="d-block h4">
+                        {{ product.title }}
+                    </a>
+
+                    {% with variant=product.first_available_variant %}
+                        {% if variant %}
+                            <span class="text-primary fs-5">
+                                ₹{{ variant.price }}
+                            </span>
+                        {% endif %}
+                    {% endwith %}
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 🛒 ADD TO CART -->
+        <div class="products-mini-add border p-3">
+
+            {% with variant=product.first_available_variant %}
+                {% if variant and variant.stock > 0 %}
+                    
+                    <form method="POST" action="{% url 'store:add_to_cart' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="variant_id" value="{{ variant.id }}">
+                        <input type="hidden" name="quantity" value="1">
+
+                        <button type="submit"
+                                class="btn btn-primary rounded-pill py-2 px-4">
+                            🛒 Add To Cart
+                        </button>
+                    </form>
+
+                {% else %}
+                    <button class="btn btn-secondary" disabled>
+                        Out of Stock
+                    </button>
+                {% endif %}
+            {% endwith %}
+
+        </div>
+
+    </div>
+
+</div>
+{% endfor %}
+
+</div>
+        </div>
+    </div>
+    <!-- Bestseller Products End -->
+
+    {% endblock %}
+    <!-- Footer Start -->
+<div class="container-fluid footer bg-dark text-light pt-5 mt-5">
+    <div class="container py-5">
+
+        <!-- TOP INFO -->
+        <div class="row g-4 mb-5">
+
+            <div class="col-md-6 col-lg-3">
+                <div class="d-flex align-items-start">
+                    <i class="fas fa-map-marker-alt fa-2x text-primary me-3"></i>
+                    <div>
+                        <h5 class="text-white">Address</h5>
+                        <p class="mb-0">Ahmedabad, Gujarat, India</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="d-flex align-items-start">
+                    <i class="fas fa-envelope fa-2x text-primary me-3"></i>
+                    <div>
+                        <h5 class="text-white">Email</h5>
+                        <p class="mb-0">support@nexhub.com</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="d-flex align-items-start">
+                    <i class="fa fa-phone-alt fa-2x text-primary me-3"></i>
+                    <div>
+                        <h5 class="text-white">Phone</h5>
+                        <p class="mb-0">+91 98765 43210</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="d-flex align-items-start">
+                    <i class="fab fa-firefox-browser fa-2x text-primary me-3"></i>
+                    <div>
+                        <h5 class="text-white">Website</h5>
+                        <p class="mb-0">www.nexhub.com</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- MAIN FOOTER -->
+        <div class="row g-5">
+
+            <!-- ABOUT -->
+            <div class="col-lg-4">
+                <h4 class="text-primary mb-4">NexHub</h4>
+                <p>
+                    NexHub is your one-stop marketplace for quality products from trusted sellers.
+                    Discover the latest trends, best deals, and fast delivery.
+                </p>
+
+                <!-- NEWSLETTER -->
+                <div class="position-relative mt-4">
+                    <input class="form-control rounded-pill py-3 ps-4 pe-5"
+                        type="email" placeholder="Enter your email">
+                    <button class="btn btn-primary rounded-pill position-absolute top-0 end-0 mt-2 me-2 px-4">
+                        Subscribe
+                    </button>
+                </div>
+            </div>
+
+            <!-- CUSTOMER -->
+            <div class="col-lg-4">
+                <h4 class="text-primary mb-4">Customer Service</h4>
+                <a href="#" class="d-block mb-2 text-light"><i class="fas fa-angle-right me-2"></i>Contact Us</a>
+                <a href="#" class="d-block mb-2 text-light"><i class="fas fa-angle-right me-2"></i>Returns</a>
+                <a href="#" class="d-block mb-2 text-light"><i class="fas fa-angle-right me-2"></i>Order History</a>
+                <a href="#" class="d-block mb-2 text-light"><i class="fas fa-angle-right me-2"></i>My Account</a>
+            </div>
+
+            <!-- INFO -->
+            <div class="col-lg-4">
+                <h4 class="text-primary mb-4">Information</h4>
+                <a href="#" class="d-block mb-2 text-light"><i class="fas fa-angle-right me-2"></i>About Us</a>
+                <a href="#" class="d-block mb-2 text-light"><i class="fas fa-angle-right me-2"></i>Privacy Policy</a>
+                <a href="#" class="d-block mb-2 text-light"><i class="fas fa-angle-right me-2"></i>Terms & Conditions</a>
+                <a href="#" class="d-block mb-2 text-light"><i class="fas fa-angle-right me-2"></i>FAQ</a>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+<!-- Footer End -->
+
+
+<!-- COPYRIGHT -->
+<div class="container-fluid bg-secondary text-white text-center py-3">
+    <p class="mb-0">
+        &copy; <span id="year"></span> NexHub. All Rights Reserved.
+    </p>
+</div>
+
+
+<!-- BACK TO TOP -->
+<a href="#" class="btn btn-primary btn-lg-square back-to-top">
+    <i class="fa fa-arrow-up"></i>
+</a>
+
+
+        <!-- JavaScript Libraries -->
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+
+        <script src="{% static 'lib/wow/wow.min.js' %}"></script>
+        <script src="{% static 'lib/owlcarousel/owl.carousel.min.js' %}"></script>
+
+        <!-- Template Javascript -->
+        <script src="{% static 'js/main.js' %}"></script>
+
+<script>
+function getCSRFToken() {
+    return document.cookie.split('; ')
+        .find(row => row.startsWith('csrftoken='))
+        ?.split('=')[1];
+}
+
+function addToCart(variantId) {
+    fetch("{% url 'store:ajax_add_to_cart' %}", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": getCSRFToken(),
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: "variant_id=" + variantId
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+
+            // ✅ ONLY update existing elements
+            document.getElementById("cart-count").innerText = data.cart_count;
+
+            document.getElementById("cart-total").innerText =
+                "₹" + data.total.toFixed(2);
+        }
+    });
+}
+
+function removeFromCart(itemId) {
+    fetch("{% url 'store:ajax_remove_cart' %}", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": getCSRFToken(),
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: "item_id=" + itemId
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+
+            document.getElementById("cart-count").innerText = data.cart_count;
+
+            document.getElementById("cart-total").innerText =
+                "₹" + data.total.toFixed(2);
+
+            let row = document.getElementById("cart-item-" + itemId);
+            if (row) row.remove();
+        }
+    });
+}
+
+</script>
+<script>
+document.querySelector('input[name="q"]').addEventListener('input', function() {
+    if (this.value === '') {
+        window.location.href = "{% url 'store:index' %}";
+    }
+});
+</script>
+<script>
+function validateSearch() {
+    const input = document.querySelector('input[name="q"]');
+    const toast = document.getElementById("search-toast");
+
+    if (!input.value.trim()) {
+        toast.style.display = "block";
+        toast.style.opacity = "0";
+
+        setTimeout(() => {
+            toast.style.transition = "0.3s";
+            toast.style.opacity = "1";
+        }, 50);
+
+        // Auto hide after 2 sec
+        setTimeout(() => {
+            toast.style.opacity = "0";
+            setTimeout(() => {
+                toast.style.display = "none";
+            }, 300);
+        }, 2000);
+
+        return false;
+    }
+
+    return true;
+}
+</script>
+
+    </body>
+
+    </html>

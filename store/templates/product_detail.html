@@ -1,0 +1,506 @@
+{% load static %}
+{% block content %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Add Product</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+
+        body { background: #f4f6f9; }
+
+        /* ================= SIDEBAR ================= */
+        .sidebar {
+            width:240px;
+            background:#111827;
+            min-height:100vh;
+            padding:20px;
+            position:fixed;
+            color:white;
+        }
+
+        .sidebar a {
+            display:block;
+            padding:10px;
+            text-decoration:none;
+            color:#cbd5e1;
+            border-radius:6px;
+            margin-bottom:6px;
+        }
+
+        .sidebar a:hover {
+            background:#2563eb;
+            color:white;
+        }
+
+        /* ================= CONTENT ================= */
+        .content {
+            margin-left:260px;
+            padding:40px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        h2 { font-weight: 600; margin-bottom: 20px; }
+        h3 { margin-bottom: 15px; font-size: 18px; font-weight: 600; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #4CAF50;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(76,175,80,0.15);
+        }
+
+        textarea { resize: none; height: 90px; }
+
+        .variant-block {
+            border: 1px solid #eee;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            background: #fafafa;
+        }
+
+        .btn-custom {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-primary-custom {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-outline-custom {
+            background: transparent;
+            border: 1px solid #4CAF50;
+            color: #4CAF50;
+        }
+
+        .actions { text-align:right; margin-top:20px; }
+
+    </style>
+</head>
+
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+<div class="sidebar">
+    <h4 class="text-warning">Marketplace</h4>
+    <a href="{% url 'store:index' %}">Home</a>
+    <a href="{% url 'store:admin_dashboard' %}">Dashboard</a>
+    <a href="{% url 'store:add_product' %}">Add Product</a>
+    
+</div>
+
+
+<!-- ================= CONTENT ================= -->
+<div class="content">
+
+<form method="POST" enctype="multipart/form-data">
+{% csrf_token %}
+
+<!-- ================= PRODUCT DETAILS ================= -->
+<div class="card">
+    <h2>📦 Add New Product</h2>
+
+    <div style="margin-bottom:20px;">
+    <label>🤖 AI Product Input</label>
+    <textarea name="ai_input" placeholder="Type something like: iPhone 13 128GB Blue or Samsung Galaxy S21 8GB RAM 128GB Black"></textarea>
+</div>
+<button type="button" id="ai-autofill-btn" class="btn-custom btn-outline-custom mb-3">
+    ✨ Auto Fill Using AI
+</button>
+
+    <div class="grid">
+        <div>
+            <label>Title</label>
+            <input type="text" name="title" required>
+        </div>
+
+        <div>
+            <label>Category</label>
+            <select name="category" id="category-select" required>
+                <option value="">Select Category</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}">{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>Brand</label>
+            <select name="company" required>
+                {% for company in companies %}
+                    <option value="{{ company.id }}">{{ company.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div style="margin-top:20px;">
+        <label>Description</label>
+        <textarea name="description" required></textarea>
+    </div>
+</div>
+
+
+<!-- ================= VARIANTS ================= -->
+<div class="card">
+    <h3>Product Variants</h3>
+
+    <div id="variants-container">
+
+        <div class="variant-block">
+            <h4>Variant 1</h4>
+
+            <div class="grid">
+                <div>
+                    <label>Price</label>
+                    <input type="number" step="0.01" name="price" required>
+                </div>
+
+                <div>
+                    <label>Stock</label>
+                    <input type="number" name="stock" min="1" required>
+                </div>
+                <div>
+                    <label>Color Name</label>
+                    <input type="text" name="variant_0_color_name" placeholder="e.g. Ocean Blue">
+                </div>
+
+                <!-- 🎨 HEX INPUT -->
+
+                <!-- 🎨 COLOR PICKER -->
+               
+                <div style="display:flex; gap:5px; padding-top: 22px; align-items:center;">
+
+                    <!-- 🎨 Color Picker -->
+                    <input type="color"
+                        id="picker_0"
+                        value="#000000"
+                        onchange="updateHex(this,0)"
+                        style="width:50px; height:40px; padding:2px;">
+
+                    <!-- 🔢 Hex Code -->
+                    <input type="text"
+                        name="variant_0_value"
+                        value="#000000"
+                        oninput="updatePicker(this,0)"
+                        placeholder="#000000">
+
+                </div>
+            </div>
+
+            <div class="grid variant-attributes" style="margin-top:15px;"></div>
+
+            <div style="margin-top:15px;">
+                <label>Images</label>
+                <input type="file" name="variant_0_images" multiple>
+            </div>
+        </div>
+
+    </div>
+
+    <button type="button" class="btn-custom btn-outline-custom mt-3" onclick="addVariant()">
+        + Add Variant
+    </button>
+</div>
+
+<div class="actions">
+    <button type="submit" class="btn-custom btn-primary-custom">
+        Save Product
+    </button>
+</div>
+
+</form>
+</div>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+<script>
+
+document.getElementById("ai-autofill-btn").addEventListener("click", function () {
+
+    let button = this;
+    let aiInput = document.querySelector("textarea[name='ai_input']").value;
+
+    if (!aiInput) {
+        alert("Please enter AI input");
+        return;
+    }
+
+    // 🔥 Loading UI
+    button.innerText = "⏳ Loading...";
+    button.disabled = true;
+
+    fetch(`/ai-autofill/?text=${encodeURIComponent(aiInput)}`)
+        .then(res => {
+            if (!res.ok) {
+                throw new Error("API failed");
+            }
+            return res.json();
+        })
+        .then(data => {
+
+            console.log("AI DATA:", data);
+
+            // 🔥 Title
+            if (data.title) {
+                document.querySelector("input[name='title']").value = data.title;
+            }
+
+            // 🔥 Description
+            if (data.title) {
+                document.querySelector("textarea[name='description']").value =
+                    data.title + " high quality electronic product with best performance and durability.";
+            }
+
+            // 🔥 Auto-select Brand
+            // 🔥 Auto-select Brand (SMART MATCH)
+            if (data.brand) {
+                let brandSelect = document.querySelector("select[name='company']");
+
+                let found = false;
+
+                for (let option of brandSelect.options) {
+                    let optionText = option.text.toLowerCase();
+                    let brandText = data.brand.toLowerCase();
+
+                    // 🔥 contains OR partial match
+                    if (
+                        optionText.includes(brandText) ||
+                        brandText.includes(optionText)
+                    ) {
+                        option.selected = true;
+                        found = true;
+                        break;
+                    }
+                }
+
+                if (!found) {
+                    console.warn("Brand not matched:", data.brand);
+                }
+            }
+
+            // 🔥 Auto-select Category (SMART MATCH)
+            if (data.category) {
+                let categorySelect = document.querySelector("select[name='category']");
+
+                let found = false;
+
+                for (let option of categorySelect.options) {
+                    let optionText = option.text.toLowerCase();
+                    let categoryText = data.category.toLowerCase();
+
+                    if (
+                        optionText.includes(categoryText) ||
+                        categoryText.includes(optionText)
+                    ) {
+                        option.selected = true;
+                        found = true;
+
+                        // 🔥 IMPORTANT: trigger change (loads attributes)
+                        categorySelect.dispatchEvent(new Event("change"));
+
+                        break;
+                    }
+                }
+
+                if (!found) {
+                    console.warn("Category not matched:", data.category);
+                }
+            }
+
+            // 🔥 Auto-fill Price
+            if (data.price) {
+                let priceInput = document.querySelector("input[name='price']");
+                if (priceInput) {
+                    let cleanPrice = data.price.toString().replace(/[^\d.]/g, "");
+                    priceInput.value = cleanPrice;
+                }
+            }
+
+            // 🔥 Color (AI fallback)
+            if (data.color) {
+                let colorInput = document.querySelector("input[name='variant_0_color_name']");
+                if (colorInput) {
+                    colorInput.value = data.color;
+                }
+            }
+
+            alert("✅ AI Autofill Completed!");
+
+        })
+        .catch(error => {
+            console.error("ERROR:", error);
+            alert("❌ Autofill failed. Check API or server.");
+        })
+        .finally(() => {
+            button.innerText = "✨ Auto Fill Using AI";
+            button.disabled = false;
+        });
+
+});
+
+
+// ================= EXISTING CODE =================
+
+let variantIndex = 1;
+let currentAttributes = [];
+
+const categorySelect = document.getElementById("category-select");
+
+categorySelect.addEventListener("change", function() {
+
+    const categoryId = this.value;
+
+    if (!categoryId) {
+        currentAttributes = [];
+        reloadVariantAttributes();
+        return;
+    }
+
+    fetch(`/get-category-attributes/?category_id=${categoryId}`)
+        .then(response => response.json())
+        .then(data => {
+            currentAttributes = data;
+            reloadVariantAttributes();
+        });
+});
+
+function reloadVariantAttributes() {
+
+    const variantBlocks = document.querySelectorAll(".variant-block");
+
+    variantBlocks.forEach((block, index) => {
+
+        const container = block.querySelector(".variant-attributes");
+        container.innerHTML = "";
+
+        currentAttributes.forEach(attr => {
+
+            let fieldHTML = "";
+
+            if (attr.name.trim().toLowerCase().includes("color")) {
+
+                fieldHTML = `
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        
+                        <input type="text"
+                            name="variant_${index}_color_name"
+                            placeholder="Color Name"
+                            style="flex:1">
+
+                        <input type="color"
+                            name="variant_${index}_value"
+                            value="#000000"
+                            style="width:60px; height:40px;">
+                            
+                    </div>
+                `;
+
+            } else {
+
+                fieldHTML = `
+                    <input type="text" 
+                           name="variant_${index}_value" 
+                           placeholder="Enter ${attr.name}">
+                `;
+            }
+
+            container.innerHTML += `
+                <div>
+                    <label>${attr.name}</label>
+                    <input type="hidden" 
+                           name="variant_${index}_attribute" 
+                           value="${attr.id}">
+                    ${fieldHTML}
+                </div>
+            `;
+        });
+    });
+}
+
+function updateHex(picker,index){
+    let hexInput = document.querySelector(`input[name="variant_${index}_value"]`);
+    if(hexInput){
+        hexInput.value = picker.value;
+    }
+}
+
+function updatePicker(input,index){
+    let picker = document.getElementById(`picker_${index}`);
+    if(picker){
+        picker.value = input.value;
+    }
+}
+
+function addVariant() {
+
+    const container = document.getElementById("variants-container");
+
+    let html = `
+        <div class="variant-block">
+            <h4>Variant ${variantIndex + 1}</h4>
+
+            <div class="grid">
+                <div>
+                    <label>Price</label>
+                    <input type="number" step="0.01" name="price" required>
+                </div>
+
+                <div>
+                    <label>Stock</label>
+                    <input type="number" name="stock" min="1" required>
+                </div>
+            </div>
+
+            <div class="grid variant-attributes" style="margin-top:15px;"></div>
+
+            <div style="margin-top:15px;">
+                <label>Images</label>
+                <input type="file" name="variant_${variantIndex}_images" multiple>
+            </div>
+        </div>
+    `;
+
+    container.insertAdjacentHTML("beforeend", html);
+    variantIndex++;
+
+    reloadVariantAttributes();
+}
+
+</script>
+
+</body>
+</html>
+
+{% endblock %}

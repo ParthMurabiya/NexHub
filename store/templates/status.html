@@ -1,0 +1,35 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="container py-5 text-center">
+
+    <div class="card shadow-sm p-5">    
+        
+        {% if seller %}
+            
+            {% if seller.approved %}
+                <h2 class="text-success mb-3">Approved ✅</h2>
+                <p>You are now a seller. Start selling your products!</p>
+                <a href="{% url 'store:admin_dashboard' %}" class="btn btn-success mt-3">
+                    Go to Dashboard
+                </a>
+            
+            {% else %}
+                <h2 class="text-warning mb-3">Pending ⏳</h2>
+                <p>Your request is under review. Please wait for admin approval.</p>
+            {% endif %}
+
+        {% else %}
+            <h2>No Request Found</h2>
+            <a href="{% url 'store:become_seller' %}" class="btn btn-primary mt-3">
+                Apply Now
+            </a>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

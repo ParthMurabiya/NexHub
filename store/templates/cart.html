@@ -1,0 +1,253 @@
+{% extends 'index.html' %}
+{% load static %}
+{% block content %}
+
+<!-- Single Page Header start -->
+<div class="container-fluid page-header py-5">
+    <h1 class="text-center text-white display-6">Cart Page</h1>
+    <ol class="breadcrumb justify-content-center mb-0">
+        <li class="breadcrumb-item"><a href="/">Home</a></li>
+        <li class="breadcrumb-item active text-white">Cart Page</li>
+    </ol>
+</div>
+<!-- Header End -->
+
+
+<!-- Cart Page Start -->
+<div class="container-fluid py-5">
+    <div class="container py-5">
+
+        <div class="table-responsive">
+            <table class="table">
+
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Color</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Total</th>
+                        <th>Remove</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% if cart_items %}
+
+                    {% for item in cart_items %}
+                    <tr id="cart-item-{{ item.id }}">
+                        <td class="py-4">
+
+                        {% with item.variant.images.first as img %}
+                            {% if img %}
+                                <img src="{{ img.image.url }}" class="img-fluid rounded" style="width:80px;">
+                            {% else %}
+                                <img src="{% static 'img/no-image.png' %}" style="width:80px;">
+                            {% endif %}
+                        {% endwith %}
+
+                        </td>
+
+                        <td class="py-4">
+                            {{ item.variant.product.title }}
+                        </td>
+
+                        <td class="py-4">
+                            {% if item.variant.color %}
+                                {{ item.variant.color.name }}
+                            {% else %}
+                                No Color
+                            {% endif %}
+                        </td>
+
+                        <td class="py-4">
+                            ₹ {{ item.variant.price }}
+                        </td>
+
+                        <td class="py-4">
+
+                        <div class="input-group quantity" style="width:120px;">
+
+                        <button type="button"
+                                class="btn btn-sm btn-minus bg-light border"
+                                onclick="updateCart('{{ item.id }}','decrease')">
+                        -
+                        </button>
+
+                        <input type="text"
+                            class="form-control form-control-sm text-center border-0"
+                            id="qty-{{ item.id }}"
+                            value="{{ item.quantity }}"
+                            readonly>
+
+                        <button type="button"
+                                class="btn btn-sm btn-plus bg-light border"
+                                onclick="updateCart('{{ item.id }}','increase')">
+                        +
+                        </button>
+
+                        </div>
+                        </td>
+
+                        <td class="py-4">
+                        ₹ <span id="item-total-{{ item.id }}">{{ item.total_price }}</span>
+                        </td>
+
+                        <td class="py-4">
+                           <a href="{% url 'store:remove_cart_item' item.id %}"
+   onclick="event.preventDefault(); removeFromCart('{{ item.id }}');"
+   class="btn btn-md rounded-circle bg-light border">
+    <i class="fa fa-times text-danger"></i>
+</a>
+                        </td>
+
+                    </tr>
+                    {% endfor %}
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <h4>Your Cart is Empty</h4>
+                            <a href="/" class="btn btn-primary mt-3">Continue Shopping</a>
+                        </td>
+                    </tr>
+
+                    {% endif %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+
+        <!-- Coupon -->
+        <div class="mt-5">
+            <input type="text" class="border-0 border-bottom rounded me-5 py-3 mb-4" placeholder="Coupon Code">
+            <button class="btn btn-primary rounded-pill px-4 py-3" type="button">
+                Apply Coupon
+            </button>
+        </div>
+
+
+        <!-- Cart Total -->
+        <div class="row g-4 justify-content-end">
+
+            <div class="col-sm-8 col-md-7 col-lg-6 col-xl-4">
+
+                <div class="bg-light rounded">
+
+                    <div class="p-4">
+
+                        <h4 class="mb-4">Cart Total</h4>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <h6>Subtotal</h6>
+                            <p>₹ <span id="cart-subtotal">{{ subtotal }}</span></p>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <h6>Shipping</h6>
+                            <p>₹ {{ shipping }}</p>
+                        </div>
+
+                    </div>
+
+                    <div class="py-3 px-4 border-top d-flex justify-content-between">
+                        <h5>Total</h5>
+                        <h5>₹ <span id="cart-total">{{ total }}</span></h5>
+                    </div>
+                    {% if cart_items %}
+                    <a href="{% url 'store:checkout' %}" class="btn btn-primary rounded-pill px-4 py-3 m-4 text-uppercas">
+                        Proceed Checkout
+                    </a>
+                    {% else %}
+                    <button class="btn btn-primary rounded-pill px-4 py-3 m-4 text-uppercas " disabled>
+                        Proceed Checkout
+                    </button>
+                    {% endif %}
+ 
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Cart Page End -->
+<script>
+
+// ✅ CSRF TOKEN
+function getCSRFToken() {
+    return document.cookie.split('; ')
+        .find(row => row.startsWith('csrftoken='))
+        ?.split('=')[1];
+}
+
+
+// ✅ UPDATE QUANTITY
+function updateCart(itemId, action){
+    fetch(`/cart/update/${itemId}/${action}/`)
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById("qty-" + itemId).value = data.quantity;
+        document.getElementById("item-total-" + itemId).innerText = data.item_total;
+        document.getElementById("cart-subtotal").innerText = data.subtotal;
+        document.getElementById("cart-total").innerText = data.total;
+    });
+}
+
+
+// ✅ REMOVE ITEM (AJAX)
+function removeFromCart(itemId){
+
+    fetch("{% url 'store:ajax_remove_cart' %}", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": getCSRFToken(),
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: "item_id=" + itemId
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if(data.success){
+
+            let row = document.getElementById("cart-item-" + itemId);
+            if(row) row.remove();
+
+            document.getElementById("cart-subtotal").innerText = data.subtotal;
+            document.getElementById("cart-total").innerText = data.total;
+            document.getElementById("cart-count").innerText = data.cart_count;
+        }
+    });
+}
+
+
+// 🔥🔥 SUPER FIX (CAPTURE MODE — PREVENTS NAVIGATION FIRST)
+document.addEventListener("click", function(e){
+
+    let link = e.target.closest("a[href*='remove_cart_item']");
+
+    if(link){
+
+        e.preventDefault();        // stop navigation
+        e.stopPropagation();       // stop bubbling
+        e.stopImmediatePropagation(); // 🔥 VERY IMPORTANT
+
+        let urlParts = link.href.split("/");
+        let itemId = urlParts[urlParts.length - 2];
+
+        removeFromCart(itemId);
+
+        return false; // extra safety
+    }
+
+}, true); // 🔥 CAPTURE MODE (MOST IMPORTANT)
+
+</script>
+{% endblock %}

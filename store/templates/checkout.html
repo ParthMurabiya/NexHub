@@ -1,0 +1,511 @@
+{% extends 'index.html' %}
+{% load static %}
+{% block content %}
+<style>
+.custom-dropdown {
+    border-radius: 12px;
+    padding: 12px;
+    transition: all 0.25s ease;
+    border: 1px solid #ddd;
+}
+
+.custom-dropdown:hover {
+    border-color: #0d6efd;
+}
+
+.custom-dropdown:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 8px rgba(13,110,253,0.25);
+}
+</style>
+    <!-- Single Page Header start -->
+    <div class="container-fluid page-header py-5">
+        <h1 class="text-center text-white display-6 wow fadeInUp" data-wow-delay="0.1s">Cheackout Page</h1>
+        <ol class="breadcrumb justify-content-center mb-0 wow fadeInUp" data-wow-delay="0.3s">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item"><a href="#">Pages</a></li>
+            <li class="breadcrumb-item active text-white">Cheackout</li>
+        </ol>
+    </div>
+    <!-- Single Page Header End -->
+
+    <!-- Searvices Start -->
+    <div class="container-fluid px-0">
+        <div class="row g-0">
+            <div class="col-6 col-md-4 col-lg-2 border-start border-end wow fadeInUp" data-wow-delay="0.1s">
+                <div class="p-4">
+                    <div class="d-inline-flex align-items-center">
+                        <i class="fa fa-sync-alt fa-2x text-primary"></i>
+                        <div class="ms-4">
+                            <h6 class="text-uppercase mb-2">Free Return</h6>
+                            <p class="mb-0">30 days money back guarantee!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 border-end wow fadeInUp" data-wow-delay="0.2s">
+                <div class="p-4">
+                    <div class="d-flex align-items-center">
+                        <i class="fab fa-telegram-plane fa-2x text-primary"></i>
+                        <div class="ms-4">
+                            <h6 class="text-uppercase mb-2">Free Shipping</h6>
+                            <p class="mb-0">Free shipping on all order</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 border-end wow fadeInUp" data-wow-delay="0.3s">
+                <div class="p-4">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-life-ring fa-2x text-primary"></i>
+                        <div class="ms-4">
+                            <h6 class="text-uppercase mb-2">Support 24/7</h6>
+                            <p class="mb-0">We support online 24 hrs a day</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 border-end wow fadeInUp" data-wow-delay="0.4s">
+                <div class="p-4">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-credit-card fa-2x text-primary"></i>
+                        <div class="ms-4">
+                            <h6 class="text-uppercase mb-2">Receive Gift Card</h6>
+                            <p class="mb-0">Recieve gift all over oder $50</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 border-end wow fadeInUp" data-wow-delay="0.5s">
+                <div class="p-4">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-lock fa-2x text-primary"></i>
+                        <div class="ms-4">
+                            <h6 class="text-uppercase mb-2">Secure Payment</h6>
+                            <p class="mb-0">We Value Your Security</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 border-end wow fadeInUp" data-wow-delay="0.6s">
+                <div class="p-4">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-blog fa-2x text-primary"></i>
+                        <div class="ms-4">
+                            <h6 class="text-uppercase mb-2">Online Service</h6>
+                            <p class="mb-0">Free return products in 30 days</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Searvices End -->
+
+
+    <!-- Checkout Page Start -->
+    <div class="container-fluid bg-light overflow-hidden py-5">
+        <div class="container py-5">
+            <form method="POST" id="checkout-form">
+                {% csrf_token %}
+                <div class="mb-4">
+    <label class="form-label fw-bold mb-2">Saved Addresses</label>
+
+    {% if addresses %}
+        <div class="position-relative">
+
+            <select name="address_id" class="form-select custom-dropdown">
+                <option value="">🔽 Select your saved address</option>
+
+                {% for addr in addresses %}
+                    {% if addr.first_name and addr.city %}
+                        <option value="{{ addr.id }}"
+                            data-first="{{ addr.first_name }}"
+                            data-last="{{ addr.last_name }}"
+                            data-mobile="{{ addr.mobile }}"
+                            data-email="{{ addr.email }}"
+                            data-address="{{ addr.address }}"
+                            data-city="{{ addr.city }}"
+                            data-country="{{ addr.country }}"
+                            data-zip="{{ addr.zipcode }}">
+                            
+                            {{ addr.first_name }} {{ addr.last_name }}, {{ addr.city }} ({{ addr.mobile }})
+                        </option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+
+            <small class="text-muted mt-2 d-block">
+                Choose a saved address or fill new details below
+            </small>
+
+            <!-- Preview + Edit -->
+            <div class="d-flex justify-content-between align-items-center mt-2">
+                <div id="selected-address-preview" class="text-success small fw-semibold"></div>
+
+                <button type="button" id="edit-address-btn"
+                    class="btn btn-sm btn-outline-primary"
+                    style="display:none;">
+                    ✏️ Edit
+                </button>
+            </div>
+
+        </div>
+
+    {% else %}
+        <div class="alert alert-warning py-2 text-center">
+            No saved address found. Please fill new address below.
+        </div>
+    {% endif %}
+</div>                <div class="row g-5">
+                    <div class="col-md-12 col-lg-6 col-xl-6 wow fadeInUp" data-wow-delay="0.1s">
+                        <div class="row">
+                            <div class="col-md-12 col-lg-6">
+                                <div class="form-item w-100">
+                                    <label class="form-label my-3">First Name<sup>*</sup></label>
+                                    <input type="text" name="first_name" class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-md-12 col-lg-6">
+                                <div class="form-item w-100">
+                                    <label class="form-label my-3">Last Name<sup>*</sup></label>
+                                    <input type="text" name="last_name" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 col-lg-6">
+                                <div class="form-item w-100">
+                                    <label class="form-label my-3">Mobile<sup>*</sup></label>
+                                    <input type="text" name="mobile" class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-md-12 col-lg-6">
+                                <div class="form-item w-100">
+                                    <label class="form-label my-3">Email<sup>*</sup></label>
+                                    <input type="text" name="email" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-item">
+                            <label class="form-label my-3">Address <sup>*</sup></label>
+                            <input type="text" name="address" class="form-control" placeholder="House Number Street Name">
+                        </div>
+                        <div class="form-item">
+                            <label class="form-label my-3">Town/City<sup>*</sup></label>
+                            <input type="text" name="city" class="form-control">
+                        </div>
+                        <div class="form-item">
+                            <label class="form-label my-3">Country<sup>*</sup></label>
+                            <input type="text" name="country" class="form-control">
+                        </div>
+                        <div class="form-item">
+                            <label class="form-label my-3">Postcode/Zip<sup>*</sup></label>
+                            <input type="text" name="zipcode" class="form-control">
+                        </div>
+                        
+                        <div class="form-item">
+                            <textarea name="notes" class="form-control" spellcheck="false" cols="30" rows="11"
+                                placeholder="Oreder Notes (Optional)"></textarea>
+                        </div>
+                    </div>
+                    <div class="col-md-12 col-lg-6 col-xl-6 wow fadeInUp" data-wow-delay="0.3s">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th scope="col" class="text-start">Name</th>
+                                        <th scope="col">Model</th>
+                                        <th scope="col">Price</th>
+                                        <th scope="col">Quantity</th>
+                                        <th scope="col">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in cart_items %}
+                                    <tr class="text-center">
+                                        <th scope="row" class="text-start py-4">        
+                                            {{ item.variant.product.title }}
+                                        </th>
+
+                                        <!-- COLOR SHOW HERE -->
+                                        <td class="py-4">
+                                            {{ item.variant.color.name }}
+                                        </td>
+
+                                        <td class="py-4">₹ {{ item.variant.price }}</td>
+                                        <td class="py-4">{{ item.quantity }}</td>
+                                        <td class="py-4">
+                                            ₹ {{ item.total_price }}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- 🎟 COUPON SECTION -->
+                        <div class="card p-3 mb-3">
+                            <h5 class="mb-3">Apply Coupon</h5>
+
+                            <div class="d-flex gap-2">
+                                <input type="text" name="coupon" id="coupon-code" class="form-control" placeholder="Enter coupon code">
+                                <button type="button" class="btn btn-success" onclick="applyCoupon()">Apply</button>
+                            </div>
+
+                            <div id="coupon-msg" class="mt-2 small"></div>
+
+                            <!-- Hidden field to send coupon -->
+                            <input type="hidden" name="coupon_code" id="hidden-coupon">
+
+                            <!-- 💰 PRICE DETAILS -->
+                            <div class="mt-3">
+                                <p>Subtotal: ₹ <span id="subtotal">{{ subtotal }}</span></p>
+                                <p>Shipping: ₹ <span id="shipping">{{ shipping }}</span></p>
+                                <p>Discount: ₹ <span id="discount">0</span></p>
+
+                                <hr>
+
+                                <h5>Total: ₹ <span id="final-total">{{ total }}</span></h5>
+                            </div>
+                        </div>
+                       <div class="form-check text-start my-2">
+                        <input type="radio" class="form-check-input bg-primary border-0"
+                            id="Transfer-1"
+                            name="payment_method"
+                            value="bank">
+                        <label class="form-check-label" for="Transfer-1">
+                            Direct Bank Transfer
+                        </label>
+                    </div>
+
+                    <div class="form-check text-start my-2">
+                        <input type="radio" class="form-check-input bg-primary border-0"
+                            id="Payments-1"
+                            name="payment_method"
+                            value="check">
+                        <label class="form-check-label" for="Payments-1">
+                            Check Payments
+                        </label>
+                    </div>
+
+                    <div class="form-check text-start my-2">
+                        <input type="radio" class="form-check-input bg-primary border-0"
+                            id="Delivery-1"
+                            name="payment_method"
+                            value="cod">
+                        <label class="form-check-label" for="Delivery-1">
+                            Cash On Delivery
+                        </label>
+                    </div>
+                    <div class="form-check text-start my-2">
+                        <input type="radio" class="form-check-input bg-primary border-0"
+                            id="Razorpay-1"
+                            name="payment_method"
+                            value="razorpay">
+                        <label class="form-check-label" for="Razorpay-1">
+                            Pay Online (Razorpay)
+                        </label>
+                    </div>
+                    <div class="form-check text-start my-2">
+                        <input type="radio" class="form-check-input bg-primary border-0"
+                            id="Paypal-1"
+                            name="payment_method"
+                            value="paypal">
+                        <label class="form-check-label" for="Paypal-1">
+                            Paypal
+                        </label>
+                        
+                    </div>
+                      <div class="row g-4 text-center align-items-center justify-content-center pt-4">
+                            <button type="submit"  id="place-order-btn"
+                                class="btn btn-primary border-secondary py-3 px-4 text-uppercase w-100 text-primary">
+                                Place Order
+                            </button>
+                      </div>
+
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+   
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+// ==========================
+// FORM VALIDATION
+// ==========================
+document.getElementById("checkout-form").addEventListener("submit", function(e) {
+
+    let addressSelect = document.querySelector("select[name='address_id']")?.value;
+
+    let firstName = document.querySelector("input[name='first_name']").value.trim();
+    let lastName = document.querySelector("input[name='last_name']").value.trim();
+    let mobile = document.querySelector("input[name='mobile']").value.trim();
+    let address = document.querySelector("input[name='address']").value.trim();
+    let city = document.querySelector("input[name='city']").value.trim();
+    let country = document.querySelector("input[name='country']").value.trim();
+    let zipcode = document.querySelector("input[name='zipcode']").value.trim();
+
+    let isNewAddressFilled =
+        firstName && lastName && mobile && address && city && country && zipcode;
+
+    let paymentMethod = document.querySelector("input[name='payment_method']:checked");
+
+    if (!addressSelect && !isNewAddressFilled) {
+        e.preventDefault();
+        alert("Please select a saved address OR fill all details.");
+        return;
+    }
+
+    if (!paymentMethod) {
+        e.preventDefault();
+        alert("Please select a payment method");
+        return;
+    }
+
+    // IMPORTANT: Let backend handle Razorpay
+});
+</script>
+
+
+<script>
+// ==========================
+// ENABLE / DISABLE BUTTON
+// ==========================
+document.addEventListener("DOMContentLoaded", function() {
+
+    function checkAddressValidity() {
+        let addressSelect = document.querySelector("select[name='address_id']")?.value;
+
+        let isAddressSelected = addressSelect && addressSelect !== "";
+
+        let firstName = document.querySelector("input[name='first_name']").value.trim();
+        let lastName = document.querySelector("input[name='last_name']").value.trim();
+        let mobile = document.querySelector("input[name='mobile']").value.trim();
+        let address = document.querySelector("input[name='address']").value.trim();
+        let city = document.querySelector("input[name='city']").value.trim();
+        let country = document.querySelector("input[name='country']").value.trim();
+        let zipcode = document.querySelector("input[name='zipcode']").value.trim();
+
+        let isNewAddressFilled =
+            firstName && lastName && mobile && address && city && country && zipcode;
+
+        let paymentSelected = document.querySelector("input[name='payment_method']:checked");
+
+        let isValid = (isAddressSelected || isNewAddressFilled) && paymentSelected;
+
+        document.getElementById("place-order-btn").disabled = !isValid;
+    }
+
+    document.querySelectorAll("input, select").forEach(function(el){
+        el.addEventListener("input", checkAddressValidity);
+        el.addEventListener("change", checkAddressValidity);
+    });
+
+    checkAddressValidity();
+});
+</script>
+
+
+<script>
+// ==========================
+// COUPON
+// ==========================
+function applyCoupon(){
+    let code = document.getElementById("coupon-code").value;
+
+    if(!code){
+        showMsg("Enter coupon code", "danger");
+        return;
+    }
+
+    fetch("/apply-coupon/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify({ code: code })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if(data.error){
+            showMsg(data.error, "danger");
+        } else {
+            showMsg("Coupon applied successfully ✅", "success");
+
+            document.getElementById("discount").innerText = data.discount;
+
+            let subtotal = parseFloat(document.getElementById("subtotal").innerText);
+            let shipping = parseFloat(document.getElementById("shipping").innerText);
+            let discount = parseFloat(data.discount);
+
+            let finalTotal = subtotal - discount + shipping;
+
+            document.getElementById("final-total").innerText = finalTotal;
+
+            document.getElementById("hidden-coupon").value = data.code;
+        }
+    });
+}
+
+function showMsg(msg, type){
+    let box = document.getElementById("coupon-msg");
+    box.innerHTML = msg;
+    box.className = "mt-2 small text-" + type;
+}
+</script>
+
+{% if open_razorpay %}
+<script>
+window.onload = function() {
+
+    if (sessionStorage.getItem("rzp_opened")) {
+        sessionStorage.removeItem("rzp_opened");
+        return;
+    }
+
+    sessionStorage.setItem("rzp_opened", "true");
+
+    var options = {
+        "key": "{{ razorpay_key }}",
+        "amount": "{{ razorpay_order.amount }}",
+        "currency": "INR",
+        "name": "My Store",
+        "description": "Order Payment",
+        "order_id": "{{ razorpay_order.id }}",
+
+        // ✅ Let Razorpay decide automatically
+        "method": {
+            "upi": true,
+            "card": true,
+            "netbanking": true,
+            "wallet": true
+        },
+
+        // ❌ REMOVE forced UPI config
+
+        "handler": function (response){
+            sessionStorage.removeItem("rzp_opened");
+
+            window.location.href =
+                "/payment-success/?razorpay_payment_id=" + response.razorpay_payment_id +
+                "&razorpay_order_id=" + response.razorpay_order_id +
+                "&razorpay_signature=" + response.razorpay_signature;
+        },
+
+        "modal": {
+            "ondismiss": function () {
+                sessionStorage.removeItem("rzp_opened");
+            }
+        }
+    };
+
+    var rzp = new Razorpay(options);
+    rzp.open();
+};
+</script>
+{% endif %}
+{% endblock %}

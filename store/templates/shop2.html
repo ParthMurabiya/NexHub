@@ -1,0 +1,2209 @@
+{% load static %}
+
+<head>
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <meta charset="utf-8">
+    <title>NexHub</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="electronics, fashion, shopping" name="keywords">
+    <meta content="Online shopping store" name="description">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Icon Fonts -->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Libraries CSS -->
+    <link rel="stylesheet" href="{% static 'lib/animate/animate.min.css' %}">
+    <link rel="stylesheet" href="{% static 'lib/owlcarousel/assets/owl.carousel.min.css' %}">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+
+    <!-- Main CSS (compiled from SCSS) -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+{% if show_profile_msg %}
+<div class="bg-warning-subtle border border-warning rounded-4 p-3 mb-4 d-flex justify-content-between align-items-center shadow-sm">
+    
+    <div>
+        <strong>🚀 Complete your profile</strong><br>
+        Add your mobile number to continue using all features.
+    </div>
+
+    <a href="{% url 'profile' %}" class="btn btn-dark rounded-pill px-3">
+        Complete →
+    </a>
+
+</div>
+{% endif %}
+
+<body>
+
+    <!-- Spinner Start -->
+    <div id="spinner"
+        class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+    </div>
+    <!-- Spinner End -->
+
+
+    <!-- Topbar Start -->
+    <div class="container-fluid px-5 d-none border-bottom d-lg-block">
+        <div class="row gx-0 align-items-center">
+            <div class="col-lg-4 text-center text-lg-start mb-lg-0">
+                <div class="d-inline-flex align-items-center" style="height: 45px;">
+                    <a href="#" class="text-muted me-2"> Help</a><small> / </small>
+                    <a href="#" class="text-muted mx-2"> Support</a><small> / </small>
+                    <a href="#" class="text-muted ms-2"> Contact</a>
+
+                </div>
+            </div>
+            <div class="col-lg-4 text-center d-flex align-items-center justify-content-center">
+                <small class="text-dark">Call Us:</small>
+                <a href="#" class="text-muted">(+012) 1234 567890</a>
+            </div>
+
+            <div class="col-lg-4 text-center text-lg-end">
+                <div class="d-inline-flex align-items-center" style="height: 45px;">
+                    <div class="dropdown">
+                        <a href="#" class="dropdown-toggle text-muted ms-2" data-bs-toggle="dropdown">
+                            <small>
+                                <i class="fa fa-home me-2"></i>
+
+                                {% if request.user.is_authenticated %}
+                                {{ request.user.name}}
+                                {% else %}
+                                My Dashboard
+                                {% endif %}
+                            </small>
+                        </a>
+
+                        <div class="dropdown-menu rounded">
+                            {% if not request.user.is_authenticated %}
+                            <a href="{% url 'login:login' %}" class="dropdown-item">Login</a>
+                            <a href="{% url 'login:register' %}" class="dropdown-item">Register</a>
+                            
+                            {% else %}
+                            <a href="{% url 'login:profile' %}" class="dropdown-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">My Account</a>
+                            <a href="{% url 'store:my_orders' %}" class="dropdown-item">My Orders</a>
+                            {% if not request.user.seller or not request.user.seller.approved %}
+                                <a href="{% url 'store:become_seller' %}" class="dropdown-item {% if request.resolver_match.url_name == 'become_seller' %}active{% endif %}">
+                                    Become Seller
+                                </a>
+                            {% endif %}
+                        
+                            <a href="{% url 'login:logout' %}" class="dropdown-item">Log Out</a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container-fluid px-5 py-4 d-none d-lg-block">
+        <div class="row gx-0 align-items-center text-center">
+            <div class="col-md-4 col-lg-3 text-center text-lg-start">
+                <div class="d-inline-flex align-items-center">
+                    <a href="" class="navbar-brand p-0">
+                        <h1 class="display-5 text-primary m-0"><i
+                                class="fas fa-shopping-bag text-secondary me-2"></i>NexHub</h1>
+                        <!-- <img src="{% static 'img/logo.png' %}" alt="Logo"> -->
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-md-4 col-lg-6 text-center">
+    <div class="position-relative ps-4">
+
+        <form method="GET" action="{% url 'store:search' %}" class="w-100 m-0" onsubmit="return validateSearch()">
+            <div class="d-flex border rounded-pill overflow-hidden">
+
+                <!-- 🔍 Input -->
+                <div class="position-relative w-100">
+
+    <input 
+        name="q"
+        value="{{ request.GET.q }}"
+        class="form-control border-0 w-100 py-3 px-4"
+        type="text"
+        placeholder="Search Looking For?"
+        style="box-shadow: none;"
+    >
+
+    {% if request.GET.q %}
+    <!-- ❌ Clear Button -->
+    <a href="{% url 'store:index' %}" 
+       class="position-absolute top-50 end-0 translate-middle-y me-3 text-muted"
+       style="text-decoration: none; font-size: 18px;">
+        ✖
+    </a>
+    {% endif %}
+
+</div>
+                <button 
+                    type="submit"
+                    class="btn btn-primary px-4"
+                    style="border-radius: 0;"
+                >
+                    <i class="fas fa-search"></i>
+                </button>
+
+            </div>
+        </form>
+
+    </div>
+</div>
+<div id="search-error" 
+     class="text-danger mt-2 small text-start ps-4 d-none">
+    Please enter something to search 🔍
+</div>
+<div id="search-toast" 
+     class="position-fixed top-0 end-0 p-3" 
+     style="z-index: 9999; display: none;">
+
+    <div class="bg-danger text-white px-4 py-2 rounded shadow">
+        Please enter something to search 🔍
+    </div>
+
+</div>
+            <div class="col-md-4 col-lg-3 text-center text-lg-end">
+                <div class="d-inline-flex align-items-center">
+                    <a href="{% url 'store:wishlist' %}" 
+   class="text-muted d-flex align-items-center justify-content-center me-3 position-relative">
+
+    <span class="rounded-circle btn-md-square border">
+        <i class="fas fa-heart"></i>
+    </span>
+
+    <!-- COUNT -->
+   <span id="wishlist-count"
+      class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+    {{ wishlist_count|default:0 }}
+</span>
+</a>
+                   <a href="{% url 'store:cart_page' %}" 
+                        class="text-muted d-flex align-items-center justify-content-center position-relative">
+
+                            <span class="rounded-circle btn-md-square border">
+                                <i class="fas fa-shopping-cart"></i>
+                            </span>
+
+                            <!-- COUNT -->
+                            <span id="cart-count"
+                                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                {{ cart_count|default:0 }}
+                            </span>
+
+                            <!-- TOTAL -->
+                            <span id="cart-total" class="text-dark ms-2">
+                                ₹{{ cart_total|default:"0.00" }}
+                            </span>
+                        </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Topbar End -->
+
+    <!-- Navbar & Hero Start -->
+    <div class="container-fluid nav-bar p-0">
+        <div class="row gx-0 bg-primary px-5 align-items-center">
+            <div class="col-lg-3 d-none d-lg-block">
+                <nav class="navbar navbar-light position-relative" style="width: 250px;">
+                    <button class="navbar-toggler border-0 fs-4 w-100 px-0 text-start" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#allCat">
+                        <h4 class="m-0"><i class="fa fa-bars me-2"></i>All Categories</h4>
+                    </button>
+                    <div class="collapse navbar-collapse rounded-bottom" id="allCat">
+                        <div class="navbar-nav ms-auto py-0">
+                            <ul class="list-unstyled categories-bars">
+                                {% for category in categories %}
+                                <li>
+                                    <div class="categories-bars-item">
+                                        <a href="#">{{ category.name }}</a>
+                                        <span>({{ category.category_set.count }})</span>
+                                    </div>
+
+                                    {% if category.category_set.all %}
+                                    <ul class="ms-3">
+                                        {% for sub in category.category_set.all %}
+                                        <li>
+                                            <a href="#">{{ sub.name }}</a>
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                    {% endif %}
+                                </li>
+                                {% endfor %}
+                            </ul>
+
+                        </div>
+                    </div>
+                </nav>
+            </div>
+            <div class="col-12 col-lg-9">
+                <nav class="navbar navbar-expand-lg navbar-light bg-primary ">
+                    <a href="" class="navbar-brand d-block d-lg-none">
+                        <h1 class="display-5 text-secondary m-0"><i
+                                class="fas fa-shopping-bag text-white me-2"></i>Electro</h1>
+                        <!-- <img src="{% static 'img/logo.png' %}" alt="Logo"> -->
+                    </a>
+                    <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#navbarCollapse">
+                        <span class="fa fa-bars fa-1x"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarCollapse">
+                        <div class="navbar-nav ms-auto py-0">
+                            <a href="{% url 'store:index' %}"
+                                class="nav-item nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}">Home</a>
+                            {% if user.is_authenticated %}
+
+                            {% if user.is_superuser or user.is_staff %}
+                            <a href="{% url 'store:admin_dashboard' %}"
+                                class="nav-item nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+                                Admin Panel
+                            </a>
+
+                            {% elif user.seller %}
+                            <a href="{% url 'store:admin_dashboard' %}"
+                                class="nav-item nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+                                Seller Panel
+                            </a>
+                            {% endif %}
+
+                            {% endif %}
+                            <a href="{% url 'store:shop' %}"
+                                class="nav-item nav-link {% if request.resolver_match.url_name == 'shop' %}active{% endif %} ">Shop</a>
+                            
+                            <div class="nav-item dropdown">
+                                <!-- <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Pages</a> -->
+                                <div class="dropdown-menu m-0">
+                                    <a href="{% url 'store:bestseller' %}"
+                                        class="dropdown-item {% if request.resolver_match.url_name == 'bestseller' %}active{% endif %}">Bestseller</a>
+                                    <a href="{% url 'store:cart_page' %}"
+                                        class="dropdown-item {% if request.resolver_match.url_name == 'cart' %}active{% endif %}">Cart</a>
+                                    <a href="{% url 'store:my_orders' %}"
+                                        class="dropdown-item {% if request.resolver_match.url_name == 'my_orders' %}active{% endif %}">My Orders</a>
+                                    <a href="{% url 'store:checkout' %}"
+                                        class="dropdown-item {% if request.resolver_match.url_name == 'checkout' %}active{% endif %}">Checkout</a>
+                                    <a href="{% url 'store:404' %}"
+                                        class="dropdown-item {% if request.resolver_match.url_name == '404' %}active{% endif %}">404
+                                        Page</a>
+                                </div>
+                            </div>
+                            <a href="{% url 'store:about' %}" class="nav-item nav-link me-2">About Us</a>
+                            <div class="nav-item dropdown d-block d-lg-none mb-3">
+                                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">All Category</a>
+                                <div class="dropdown-menu m-0">
+                                    <ul class="list-unstyled categories-bars">
+                                        <li>
+                                            <div class="categories-bars-item">
+                                                <a href="#">Accessories</a>
+                                                <span>(3)</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="categories-bars-item">
+                                                <a href="#">Electronics & Computer</a>
+                                                <span>(5)</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="categories-bars-item">
+                                                <a href="#">Laptops & Desktops</a>
+                                                <span>(2)</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="categories-bars-item">
+                                                <a href="#">Mobiles & Tablets</a>
+                                                <span>(8)</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="categories-bars-item">
+                                                <a href="#">SmartPhone & Smart TV</a>
+                                                <span>(5)</span>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </nav>
+            </div>
+        </div>
+    </div>
+    <!-- Navbar & Hero End -->
+    {% block content %}
+    <!-- Carousel Start -->
+    <div class="container-fluid carousel bg-light px-0">
+        <div class="row g-0 justify-content-end">
+            <div class="col-12 col-lg-7 col-xl-9">
+                <div class="header-carousel owl-carousel bg-light py-5">
+                    <div class="row g-0 header-carousel-item align-items-center">
+                        <div class="col-xl-6 carousel-img wow fadeInLeft" data-wow-delay="0.1s">
+                            <img src="{% static 'img/carousel-1.png' %}" class="img-fluid w-100" alt="Image">
+                        </div>
+                        <div class="col-xl-6 carousel-content p-4">
+                            <h4 class="text-uppercase fw-bold mb-4 wow fadeInRight" data-wow-delay="0.1s"
+                                style="letter-spacing: 3px;">Save Up To A $400</h4>
+                            <h1 class="display-3 text-capitalize mb-4 wow fadeInRight" data-wow-delay="0.3s">On Selected
+                                Laptops & Desktop Or Smartphone</h1>
+                            <p class="text-dark wow fadeInRight" data-wow-delay="0.5s">Terms and Condition Apply</p>
+                            <a class="btn btn-primary rounded-pill py-3 px-5 wow fadeInRight" data-wow-delay="0.7s"
+                                href="#">Shop Now</a>
+                        </div>
+                    </div>
+                    <div class="row g-0 header-carousel-item align-items-center">
+                        <div class="col-xl-6 carousel-img wow fadeInLeft" data-wow-delay="0.1s">
+                            <img src="{% static 'img/carousel-2.png' %}" class="img-fluid w-100" alt="Image">
+                        </div>
+                        <div class="col-xl-6 carousel-content p-4">
+                            <h4 class="text-uppercase fw-bold mb-4 wow fadeInRight" data-wow-delay="0.1s"
+                                style="letter-spacing: 3px;">Save Up To A $200</h4>
+                            <h1 class="display-3 text-capitalize mb-4 wow fadeInRight" data-wow-delay="0.3s">On Selected
+                                Laptops & Desktop Or Smartphone</h1>
+                            <p class="text-dark wow fadeInRight" data-wow-delay="0.5s">Terms and Condition Apply</p>
+                            <a class="btn btn-primary rounded-pill py-3 px-5 wow fadeInRight" data-wow-delay="0.7s"
+                                href="#">Shop Now</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-5 col-xl-3 wow fadeInRight" data-wow-delay="0.1s">
+                <div class="carousel-header-banner h-100">
+                    <img src="{% static 'img/header.jpg' %}" class="img-fluid w-100 h-100" style="object-fit: cover;"
+                        alt="Image">
+                    <div class="carousel-banner-offer">
+                        <p class="bg-primary text-white rounded fs-5 py-2 px-4 mb-0 me-3">Save $48.00</p>
+                        <p class="text-primary fs-5 fw-bold mb-0">Special Offer</p>
+                    </div>
+                    <div class="carousel-banner">
+                        <div class="carousel-banner-content text-center p-4">
+                            <a href="#" class="d-block mb-2">SmartPhone</a>
+                            <a href="#" class="d-block text-white fs-3">Apple iPad Mini <br> G2356</a>
+                            <del class="me-2 text-white fs-5">$1,250.00</del>
+                            <span class="text-primary fs-5">$1,050.00</span>
+                        </div>
+                        <a href="#" class="btn btn-primary rounded-pill py-2 px-4"><i
+                                class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Carousel End -->
+
+    <!-- Searvices Start -->
+    <div class="container-fluid px-0">
+        <div class="row g-0">
+            <div class="col-6 col-md-4 col-lg-2 border-start border-end wow fadeInUp" data-wow-delay="0.1s">
+                <div class="p-4">
+                    <div class="d-inline-flex align-items-center">
+                        <i class="fa fa-sync-alt fa-2x text-primary"></i>
+                        <div class="ms-4">
+                            <h6 class="text-uppercase mb-2">Free Return</h6>
+                            <p class="mb-0">30 days money back guarantee!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 border-end wow fadeInUp" data-wow-delay="0.2s">
+                <div class="p-4">
+                    <div class="d-flex align-items-center">
+                        <i class="fab fa-telegram-plane fa-2x text-primary"></i>
+                        <div class="ms-4">
+                            <h6 class="text-uppercase mb-2">Free Shipping</h6>
+                            <p class="mb-0">Free shipping on all order</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 border-end wow fadeInUp" data-wow-delay="0.3s">
+                <div class="p-4">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-life-ring fa-2x text-primary"></i>
+                        <div class="ms-4">
+                            <h6 class="text-uppercase mb-2">Support 24/7</h6>
+                            <p class="mb-0">We support online 24 hrs a day</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 border-end wow fadeInUp" data-wow-delay="0.4s">
+                <div class="p-4">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-credit-card fa-2x text-primary"></i>
+                        <div class="ms-4">
+                            <h6 class="text-uppercase mb-2">Receive Gift Card</h6>
+                            <p class="mb-0">Recieve gift all over oder $50</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 border-end wow fadeInUp" data-wow-delay="0.5s">
+                <div class="p-4">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-lock fa-2x text-primary"></i>
+                        <div class="ms-4">
+                            <h6 class="text-uppercase mb-2">Secure Payment</h6>
+                            <p class="mb-0">We Value Your Security</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 border-end wow fadeInUp" data-wow-delay="0.6s">
+                <div class="p-4">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-blog fa-2x text-primary"></i>
+                        <div class="ms-4">
+                            <h6 class="text-uppercase mb-2">Online Service</h6>
+                            <p class="mb-0">Free return products in 30 days</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Searvices End -->
+
+    <!-- Products Offer Start -->
+    <div class="container-fluid bg-light py-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-6 wow fadeInLeft" data-wow-delay="0.2s">
+                    <a href="#" class="d-flex align-items-center justify-content-between border bg-white rounded p-4">
+                        <div>
+                            <p class="text-muted mb-3">Find The Best Camera for You!</p>
+                            <h3 class="text-primary">Smart Camera</h3>
+                            <h1 class="display-3 text-secondary mb-0">40% <span
+                                    class="text-primary fw-normal">Off</span></h1>
+                        </div>
+                        <img src="{% static 'img/product-1.png' %}" class="img-fluid" alt="">
+                    </a>
+                </div>
+                <div class="col-lg-6 wow fadeInRight" data-wow-delay="0.3s">
+                    <a href="#" class="d-flex align-items-center justify-content-between border bg-white rounded p-4">
+                        <div>
+                            <p class="text-muted mb-3">Find The Best Whatches for You!</p>
+                            <h3 class="text-primary">Smart Whatch</h3>
+                            <h1 class="display-3 text-secondary mb-0">20% <span
+                                    class="text-primary fw-normal">Off</span></h1>
+                        </div>
+                        <img src="{% static 'img/product-2.png' %}" class="img-fluid" alt="">
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Products Offer End -->
+
+
+    <!-- Our Products Start -->
+    <div class="container-fluid product py-5">
+        <div class="container py-5">
+            <div class="tab-class">
+                <div class="row g-4">
+                    <div class="col-lg-4 text-start wow fadeInLeft" data-wow-delay="0.1s">
+                        <h1>Our Products</h1>
+                    </div>
+                    <div class="col-lg-8 text-end wow fadeInRight" data-wow-delay="0.1s">
+                        <ul class="nav nav-pills d-inline-flex text-center mb-5">
+                            <li class="nav-item mb-4">
+                                <a class="d-flex mx-2 py-2 bg-light rounded-pill active" data-bs-toggle="pill"
+                                    href="#tab-1">
+                                    <span class="text-dark" style="width: 130px;">All Products</span>
+                                </a>
+                            </li>
+                            {% for category in categories %}
+
+                            {% for sub in category.category_set.all %}
+
+                            <li class="nav-item mb-4">
+                                <a class="d-flex py-2 mx-2 bg-light rounded-pill" data-bs-toggle="pill"
+                                    href="#tab-{{ sub.id }}">
+
+                                    <span class="text-dark" style="width: 130px;">
+                                        {{ sub.name }}
+                                    </span>
+
+                                </a>
+                            </li>
+
+                            {% endfor %}
+
+                            {% endfor %}
+
+                        </ul>
+                    </div>
+                </div>
+                <div class="tab-content">
+                    <div id="tab-1" class="tab-pane fade show p-0 active">
+                        <div class="row g-4 product">
+
+                            {% for product in products %}
+                            <div class="col-lg-4">
+<div class="product-item rounded wow fadeInUp" data-wow-delay="0.1s">
+
+    {% with product.productvariant_set.all.0 as variant %}
+    {% if variant %}
+
+    <div class="product-item-inner border rounded">
+        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+        <div class="product-item-inner-item">
+
+            {% with variant.images.all.0 as image %}
+            {% if image %}
+            <img src="{{ image.image.url }}" class="product-img img-fluid rounded-top" alt="">
+            {% else %}
+            <img src="{% static 'img/product-3.png' %}" class="img-fluid w-100 rounded-top" alt="">
+            {% endif %}
+            {% endwith %}
+
+            <div class="product-new">New</div>
+
+            <div class="product-details">
+                <a href="{% url 'store:product_detail' product.id %}">
+                    <i class="fa fa-eye fa-1x"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="text-center rounded-bottom p-4">
+            <a href="#" class="d-block mb-2">
+                {{ product.company.name }}
+            </a>
+
+            <a href="{% url 'store:product_detail' product.id %}" class="d-block h4">
+                {{ product.title }}
+            </a>
+
+            <span class="text-primary fs-5">
+                ₹{{ variant.price }}
+            </span>
+        </div>
+    </div>
+
+    <div class="product-item-add border border-top-0 rounded-bottom text-center p-4 pt-0">
+
+        <button 
+            data-variant-id="{{ variant.id }}"
+            onclick="addToCart(this)"
+            class="btn btn-primary border-secondary rounded-pill py-2 px-4 mb-4">
+
+            <i class="fas fa-shopping-cart me-2"></i>
+            Add To Cart
+        </button>
+
+        <!-- ⭐ RATING -->
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex">
+                <i class="fas fa-star text-primary"></i>
+                <i class="fas fa-star text-primary"></i>
+                <i class="fas fa-star text-primary"></i>
+                <i class="fas fa-star text-primary"></i>
+                <i class="fas fa-star"></i>
+            </div>
+        </div>
+    </div>
+
+    {% endif %}
+    {% endwith %}
+
+</div>
+                            </div>
+                            {% empty %}
+                            <div class="col-12 text-center">
+                                <h4>No products available</h4>
+                            </div>
+                            {% endfor %}
+
+                            <!-- Pagination (you can later convert to Django pagination) -->
+                            <div class="col-12 wow fadeInUp" data-wow-delay="0.1s">
+                                <div class="pagination d-flex justify-content-center mt-5">
+                                    <a href="#" class="rounded">&laquo;</a>
+                                    <a href="#" class="active rounded">1</a>
+                                    <a href="#" class="rounded">2</a>
+                                    <a href="#" class="rounded">&raquo;</a>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div id="tab-2" class="tab-pane fade show p-0">
+                        <div class="row g-4">
+                            <div class="col-md-6 col-lg-4 col-xl-3">
+                                <div class="product-item rounded wow fadeInUp" data-wow-delay="0.1s">
+                                    <div class="product-item-inner border rounded">
+                                        <div class="product-item-inner-item">
+                                            <img src="{% static 'img/product-3.png' %}" class="img-fluid rounded-top"
+                                                alt="">
+                                            <div class="product-new">New</div>
+                                            <div class="product-details">
+                                                <a href="#"><i class="fa fa-eye fa-1x"></i></a>
+                                            </div>
+                                        </div>
+                                        <div class="text-center rounded-bottom p-4">
+                                            <a href="#" class="d-block mb-2">SmartPhone</a>
+                                            <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                            <del class="me-2 fs-5">$1,250.00</del>
+                                            <span class="text-primary fs-5">$1,050.00</span>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="product-item-add border border-top-0 rounded-bottom  text-center p-4 pt-0">
+                                        <a href="#"
+                                            class="btn btn-primary border-secondary rounded-pill py-2 px-4 mb-4"><i
+                                                class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div class="d-flex">
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star"></i>
+                                            </div>
+                                            <div class="d-flex">
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-random"></i></i></a>
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-heart"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4 col-xl-3">
+                                <div class="product-item rounded wow fadeInUp" data-wow-delay="0.3s">
+                                    <div class="product-item-inner border rounded">
+                                        <div class="product-item-inner-item">
+                                            <img src="{% static 'img/product-4.png' %}"
+                                                class="img-fluid w-100 rounded-top" alt="">
+                                            <div class="product-new">New</div>
+                                            <div class="product-details">
+                                                <a href="#"><i class="fa fa-eye fa-1x"></i></a>
+                                            </div>
+                                        </div>
+                                        <div class="text-center rounded-bottom p-4">
+                                            <a href="#" class="d-block mb-2">SmartPhone</a>
+                                            <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                            <del class="me-2 fs-5">$1,250.00</del>
+                                            <span class="text-primary fs-5">$1,050.00</span>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="product-item-add border border-top-0 rounded-bottom  text-center p-4 pt-0">
+                                        <a href="#"
+                                            class="btn btn-primary border-secondary rounded-pill py-2 px-4 mb-4"><i
+                                                class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div class="d-flex">
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star"></i>
+                                            </div>
+                                            <div class="d-flex">
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-random"></i></i></a>
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-heart"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4 col-xl-3">
+                                <div class="product-item rounded wow fadeInUp" data-wow-delay="0.5s">
+                                    <div class="product-item-inner border rounded">
+                                        <div class="product-item-inner-item">
+                                            <img src="{% static 'img/product-5.png' %}"
+                                                class="img-fluid w-100 rounded-top" alt="">
+                                            <div class="product-new">New</div>
+                                            <div class="product-details">
+                                                <a href="#"><i class="fa fa-eye fa-1x"></i></a>
+                                            </div>
+                                        </div>
+                                        <div class="text-center rounded-bottom p-4">
+                                            <a href="#" class="d-block mb-2">SmartPhone</a>
+                                            <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                            <del class="me-2 fs-5">$1,250.00</del>
+                                            <span class="text-primary fs-5">$1,050.00</span>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="product-item-add border border-top-0 rounded-bottom  text-center p-4 pt-0">
+                                        <a href="#"
+                                            class="btn btn-primary border-secondary rounded-pill py-2 px-4 mb-4"><i
+                                                class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div class="d-flex">
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star"></i>
+                                            </div>
+                                            <div class="d-flex">
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-random"></i></i></a>
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-heart"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4 col-xl-3">
+                                <div class="product-item rounded wow fadeInUp" data-wow-delay="0.7s">
+                                    <div class="product-item-inner border rounded">
+                                        <div class="product-item-inner-item">
+                                            <img src="{% static 'img/product-6.png' %}"
+                                                class="img-fluid w-100 rounded-top" alt="Image">
+                                            <div class="product-new">New</div>
+                                            <div class="product-details">
+                                                <a href="#"><i class="fa fa-eye fa-1x"></i></a>
+                                            </div>
+                                        </div>
+                                        <div class="text-center rounded-bottom p-4">
+                                            <a href="#" class="d-block mb-2">SmartPhone</a>
+                                            <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                            <del class="me-2 fs-5">$1,250.00</del>
+                                            <span class="text-primary fs-5">$1,050.00</span>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="product-item-add border border-top-0 rounded-bottom  text-center p-4 pt-0">
+                                        <a href="#"
+                                            class="btn btn-primary border-secondary rounded-pill py-2 px-4 mb-4"><i
+                                                class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div class="d-flex">
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star"></i>
+                                            </div>
+                                            <div class="d-flex">
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-random"></i></i></a>
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-heart"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tab-3" class="tab-pane fade show p-0">
+                        <div class="row g-4">
+                            <div class="col-md-6 col-lg-4 col-xl-3">
+                                <div class="product-item rounded wow fadeInUp" data-wow-delay="0.1s">
+                                    <div class="product-item-inner border rounded">
+                                        <div class="product-item-inner-item">
+                                            <img src="{% static 'img/product-9.png' %}"
+                                                class="img-fluid w-100 rounded-top" alt="">
+                                            <div class="product-details">
+                                                <a href="#"><i class="fa fa-eye fa-1x"></i></a>
+                                            </div>
+                                        </div>
+                                        <div class="text-center rounded-bottom p-4">
+                                            <a href="#" class="d-block mb-2">SmartPhone</a>
+                                            <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                            <del class="me-2 fs-5">$1,250.00</del>
+                                            <span class="text-primary fs-5">$1,050.00</span>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="product-item-add border border-top-0 rounded-bottom  text-center p-4 pt-0">
+                                        <a href="#"
+                                            class="btn btn-primary border-secondary rounded-pill py-2 px-4 mb-4"><i
+                                                class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div class="d-flex">
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star"></i>
+                                            </div>
+                                            <div class="d-flex">
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-random"></i></i></a>
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-heart"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4 col-xl-3">
+                                <div class="product-item rounded wow fadeInUp" data-wow-delay="0.3s">
+                                    <div class="product-item-inner border rounded">
+                                        <div class="product-item-inner-item">
+                                            <img src="{% static 'img/product-10.png' %}"
+                                                class="img-fluid w-100 rounded-top" alt="Image">
+                                            <div class="product-details">
+                                                <a href="#"><i class="fa fa-eye fa-1x"></i></a>
+                                            </div>
+                                        </div>
+                                        <div class="text-center rounded-bottom p-4">
+                                            <a href="#" class="d-block mb-2">SmartPhone</a>
+                                            <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                            <del class="me-2 fs-5">$1,250.00</del>
+                                            <span class="text-primary fs-5">$1,050.00</span>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="product-item-add border border-top-0 rounded-bottom  text-center p-4 pt-0">
+                                        <a href="#"
+                                            class="btn btn-primary border-secondary rounded-pill py-2 px-4 mb-4"><i
+                                                class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div class="d-flex">
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star"></i>
+                                            </div>
+                                            <div class="d-flex">
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-random"></i></i></a>
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-heart"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4 col-xl-3">
+                                <div class="product-item rounded wow fadeInUp" data-wow-delay="0.5s">
+                                    <div class="product-item-inner border rounded">
+                                        <div class="product-item-inner-item">
+                                            <img src="{% static 'img/product-11.png' %}"
+                                                class="img-fluid w-100 rounded-top" alt="Image">
+                                            <div class="product-details">
+                                                <a href="#"><i class="fa fa-eye fa-1x"></i></a>
+                                            </div>
+                                        </div>
+                                        <div class="text-center rounded-bottom p-4">
+                                            <a href="#" class="d-block mb-2">SmartPhone</a>
+                                            <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                            <del class="me-2 fs-5">$1,250.00</del>
+                                            <span class="text-primary fs-5">$1,050.00</span>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="product-item-add border border-top-0 rounded-bottom  text-center p-4 pt-0">
+                                        <a href="#"
+                                            class="btn btn-primary border-secondary rounded-pill py-2 px-4 mb-4"><i
+                                                class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div class="d-flex">
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star"></i>
+                                            </div>
+                                            <div class="d-flex">
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-random"></i></i></a>
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-heart"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4 col-xl-3">
+                                <div class="product-item rounded wow fadeInUp" data-wow-delay="0.7s">
+                                    <div class="product-item-inner border rounded">
+                                        <div class="product-item-inner-item">
+                                            <img src="{% static 'img/product-12.png' %}"
+                                                class="img-fluid w-100 rounded-top" alt="Image">
+                                            <div class="product-details">
+                                                <a href="#"><i class="fa fa-eye fa-1x"></i></a>
+                                            </div>
+                                        </div>
+                                        <div class="text-center rounded-bottom p-4">
+                                            <a href="#" class="d-block mb-2">SmartPhone</a>
+                                            <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                            <del class="me-2 fs-5">$1,250.00</del>
+                                            <span class="text-primary fs-5">$1,050.00</span>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="product-item-add border border-top-0 rounded-bottom  text-center p-4 pt-0">
+                                        <a href="#"
+                                            class="btn btn-primary border-secondary rounded-pill py-2 px-4 mb-4"><i
+                                                class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div class="d-flex">
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star"></i>
+                                            </div>
+                                            <div class="d-flex">
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-random"></i></i></a>
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-heart"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tab-4" class="tab-pane fade show p-0">
+                        <div class="row g-4">
+                            <div class="col-md-6 col-lg-4 col-xl-3">
+                                <div class="product-item rounded wow fadeInUp" data-wow-delay="0.1s">
+                                    <div class="product-item-inner border rounded">
+                                        <div class="product-item-inner-item">
+                                            <img src="{% static 'img/product-14.png' %}"
+                                                class="img-fluid w-100 rounded-top" alt="Image">
+                                            <div class="product-details">
+                                                <a href="#"><i class="fa fa-eye fa-1x"></i></a>
+                                            </div>
+                                        </div>
+                                        <div class="text-center rounded-bottom p-4">
+                                            <a href="#" class="d-block mb-2">SmartPhone</a>
+                                            <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                            <del class="me-2 fs-5">$1,250.00</del>
+                                            <span class="text-primary fs-5">$1,050.00</span>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="product-item-add border border-top-0 rounded-bottom  text-center p-4 pt-0">
+                                        <a href="#"
+                                            class="btn btn-primary border-secondary rounded-pill py-2 px-4 mb-4"><i
+                                                class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div class="d-flex">
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star"></i>
+                                            </div>
+                                            <div class="d-flex">
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-random"></i></i></a>
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-heart"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4 col-xl-3">
+                                <div class="product-item rounded wow fadeInUp" data-wow-delay="0.3s">
+                                    <div class="product-item-inner border rounded">
+                                        <div class="product-item-inner-item">
+                                            <img src="{% static 'img/product-15.png' %}"
+                                                class="img-fluid w-100 rounded-top" alt="Image">
+                                            <div class="product-details">
+                                                <a href="#"><i class="fa fa-eye fa-1x"></i></a>
+                                            </div>
+                                        </div>
+                                        <div class="text-center rounded-bottom p-4">
+                                            <a href="#" class="d-block mb-2">SmartPhone</a>
+                                            <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                            <del class="me-2 fs-5">$1,250.00</del>
+                                            <span class="text-primary fs-5">$1,050.00</span>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="product-item-add border border-top-0 rounded-bottom  text-center p-4 pt-0">
+                                        <a href="#"
+                                            class="btn btn-primary border-secondary rounded-pill py-2 px-4 mb-4"><i
+                                                class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div class="d-flex">
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star"></i>
+                                            </div>
+                                            <div class="d-flex">
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-random"></i></i></a>
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-heart"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4 col-xl-3">
+                                <div class="product-item rounded wow fadeInUp" data-wow-delay="0.5s">
+                                    <div class="product-item-inner border rounded">
+                                        <div class="product-item-inner-item">
+                                            <img src="{% static 'img/product-17.png' %}"
+                                                class="img-fluid w-100 rounded-top" alt="Image">
+                                            <div class="product-details">
+                                                <a href="#"><i class="fa fa-eye fa-1x"></i></a>
+                                            </div>
+                                        </div>
+                                        <div class="text-center rounded-bottom p-4">
+                                            <a href="#" class="d-block mb-2">SmartPhone</a>
+                                            <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                            <del class="me-2 fs-5">$1,250.00</del>
+                                            <span class="text-primary fs-5">$1,050.00</span>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="product-item-add border border-top-0 rounded-bottom  text-center p-4 pt-0">
+                                        <a href="#"
+                                            class="btn btn-primary border-secondary rounded-pill py-2 px-4 mb-4"><i
+                                                class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div class="d-flex">
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star"></i>
+                                            </div>
+                                            <div class="d-flex">
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-random"></i></i></a>
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-heart"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4 col-xl-3">
+                                <div class="product-item rounded wow fadeInUp" data-wow-delay="0.7s">
+                                    <div class="product-item-inner border rounded">
+                                        <div class="product-item-inner-item">
+                                            <img src="{% static 'img/product-16.png' %}"
+                                                class="img-fluid w-100 rounded-top" alt="Image">
+                                            <div class="product-details">
+                                                <a href="#"><i class="fa fa-eye fa-1x"></i></a>
+                                            </div>
+                                        </div>
+                                        <div class="text-center rounded-bottom p-4">
+                                            <a href="#" class="d-block mb-2">SmartPhone</a>
+                                            <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                            <del class="me-2 fs-5">$1,250.00</del>
+                                            <span class="text-primary fs-5">$1,050.00</span>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="product-item-add border border-top-0 rounded-bottom  text-center p-4 pt-0">
+                                        <a href="#"
+                                            class="btn btn-primary border-secondary rounded-pill py-2 px-4 mb-4"><i
+                                                class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div class="d-flex">
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star text-primary"></i>
+                                                <i class="fas fa-star"></i>
+                                            </div>
+                                            <div class="d-flex">
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-random"></i></i></a>
+                                                <a href="#"
+                                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                                        class="rounded-circle btn-sm-square border"><i
+                                                            class="fas fa-heart"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Our Products End -->
+
+    <!-- Product Banner Start -->
+    <div class="container-fluid py-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-6 wow fadeInLeft" data-wow-delay="0.1s">
+                    <a href="#">
+                        <div class="bg-primary rounded position-relative">
+                            <img src="{% static 'img/product-banner.jpg' %}" class="img-fluid w-100 rounded" alt="">
+                            <div class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center rounded p-4"
+                                style="background: rgba(255, 255, 255, 0.5);">
+                                <h3 class="display-5 text-primary">EOS Rebel <br> <span>T7i Kit</span></h3>
+                                <p class="fs-4 text-muted">$899.99</p>
+                                <a href="#" class="btn btn-primary rounded-pill align-self-start py-2 px-4">Shop Now</a>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-lg-6 wow fadeInRight" data-wow-delay="0.2s">
+                    <a href="#">
+                        <div class="text-center bg-primary rounded position-relative">
+                            <img src="{% static 'img/product-banner-2.jpg' %}" class="img-fluid w-100" alt="">
+                            <div class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center rounded p-4"
+                                style="background: rgba(242, 139, 0, 0.5);">
+                                <h2 class="display-2 text-secondary">SALE</h2>
+                                <h4 class="display-5 text-white mb-4">Get UP To 50% Off</h4>
+                                <a href="#" class="btn btn-secondary rounded-pill align-self-center py-2 px-4">Shop
+                                    Now</a>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Product Banner End -->
+
+    <!-- Product List Satrt -->
+    <div class="container-fluid products productList overflow-hidden">
+        <div class="container products-mini py-5">
+            <div class="mx-auto text-center mb-5" style="max-width: 900px;">
+                <h4 class="text-primary border-bottom border-primary border-2 d-inline-block p-2 title-border-radius wow fadeInUp"
+                    data-wow-delay="0.1s">Products</h4>
+                <h1 class="mb-0 display-3 wow fadeInUp" data-wow-delay="0.3s">All Product Items</h1>
+            </div>
+            <div class="productList-carousel owl-carousel pt-4 wow fadeInUp" data-wow-delay="0.3s">
+                <div class="productImg-carousel owl-carousel productList-item">
+                    <div class="productImg-item products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-4.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="productImg-item products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-4.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="productImg-item products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-6.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="productImg-item products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-7.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="productImg-carousel owl-carousel productList-item">
+                    <div class="productImg-item products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-8.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="productImg-item products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-9.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="productImg-item products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-10.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="productImg-item products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-11.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="productImg-carousel owl-carousel productList-item">
+                    <div class="productImg-item products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-12.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="productImg-item products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-13.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="productImg-item products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-14.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="productImg-item products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-15.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="productImg-carousel owl-carousel productList-item">
+                    <div class="productImg-item products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-16.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="productImg-item products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-17.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="productImg-item products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-3.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Product List End -->
+
+    <!-- Bestseller Products Start -->
+    <div class="container-fluid products pb-5">
+        <div class="container products-mini py-5">
+            <div class="mx-auto text-center mb-5" style="max-width: 700px;">
+                <h4 class="text-primary mb-4 border-bottom border-primary border-2 d-inline-block p-2 title-border-radius wow fadeInUp"
+                    data-wow-delay="0.1s">Bestseller Products</h4>
+                <p class="mb-0 wow fadeInUp" data-wow-delay="0.2s">Lorem ipsum dolor sit amet consectetur adipisicing
+                    elit. Modi, asperiores ducimus sint quos tempore officia similique quia? Libero, pariatur
+                    consectetur?</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-6 col-xl-4 wow fadeInUp" data-wow-delay="0.1s">
+                    <div class="products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-3.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-6 col-xl-4 wow fadeInUp" data-wow-delay="0.3s">
+                    <div class="products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-4.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-6 col-xl-4 wow fadeInUp" data-wow-delay="0.5s">
+                    <div class="products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-5.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-6 col-xl-4 wow fadeInUp" data-wow-delay="0.1s">
+                    <div class="products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-6.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-6 col-xl-4 wow fadeInUp" data-wow-delay="0.3s">
+                    <div class="products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-7.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-6 col-xl-4 wow fadeInUp" data-wow-delay="0.5s">
+                    <div class="products-mini-item border">
+                        <div class="row g-0">
+                            <div class="col-5">
+                                <div class="products-mini-img border-end h-100">
+                                    <img src="{% static 'img/product-11.png' %}" class="img-fluid w-100 h-100"
+                                        alt="Image">
+                                    <div class="products-mini-icon rounded-circle bg-primary">
+                                        <a href="#"><i class="fa fa-eye fa-1x text-white"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <div class="products-mini-content p-3">
+                                    <a href="#" class="d-block mb-2">SmartPhone</a>
+                                    <a href="#" class="d-block h4">Apple iPad Mini <br> G2356</a>
+                                    <del class="me-2 fs-5">$1,250.00</del>
+                                    <span class="text-primary fs-5">$1,050.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="products-mini-add border p-3">
+                            <a href="#" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><i
+                                    class="fas fa-shopping-cart me-2"></i> Add To Cart</a>
+                            <div class="d-flex">
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-3"><span
+                                        class="rounded-circle btn-sm-square border"><i
+                                            class="fas fa-random"></i></i></a>
+                                <a href="#"
+                                    class="text-primary d-flex align-items-center justify-content-center me-0"><span
+                                        class="rounded-circle btn-sm-square border"><i class="fas fa-heart"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Bestseller Products End -->
+
+    {% endblock %}
+    <!-- Footer Start -->
+<div class="container-fluid footer bg-dark text-light pt-5 mt-5">
+    <div class="container py-5">
+
+        <!-- TOP INFO -->
+        <div class="row g-4 mb-5">
+
+            <div class="col-md-6 col-lg-3">
+                <div class="d-flex align-items-start">
+                    <i class="fas fa-map-marker-alt fa-2x text-primary me-3"></i>
+                    <div>
+                        <h5 class="text-white">Address</h5>
+                        <p class="mb-0">Ahmedabad, Gujarat, India</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="d-flex align-items-start">
+                    <i class="fas fa-envelope fa-2x text-primary me-3"></i>
+                    <div>
+                        <h5 class="text-white">Email</h5>
+                        <p class="mb-0">support@nexhub.com</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="d-flex align-items-start">
+                    <i class="fa fa-phone-alt fa-2x text-primary me-3"></i>
+                    <div>
+                        <h5 class="text-white">Phone</h5>
+                        <p class="mb-0">+91 98765 43210</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="d-flex align-items-start">
+                    <i class="fab fa-firefox-browser fa-2x text-primary me-3"></i>
+                    <div>
+                        <h5 class="text-white">Website</h5>
+                        <p class="mb-0">www.nexhub.com</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- MAIN FOOTER -->
+        <div class="row g-5">
+
+            <!-- ABOUT -->
+            <div class="col-lg-4">
+                <h4 class="text-primary mb-4">NexHub</h4>
+                <p>
+                    NexHub is your one-stop marketplace for quality products from trusted sellers.
+                    Discover the latest trends, best deals, and fast delivery.
+                </p>
+
+                <!-- NEWSLETTER -->
+                <div class="position-relative mt-4">
+                    <input class="form-control rounded-pill py-3 ps-4 pe-5"
+                        type="email" placeholder="Enter your email">
+                    <button class="btn btn-primary rounded-pill position-absolute top-0 end-0 mt-2 me-2 px-4">
+                        Subscribe
+                    </button>
+                </div>
+            </div>
+
+            <!-- CUSTOMER -->
+            <div class="col-lg-4">
+                <h4 class="text-primary mb-4">Customer Service</h4>
+                <a href="#" class="d-block mb-2 text-light"><i class="fas fa-angle-right me-2"></i>Contact Us</a>
+                <a href="#" class="d-block mb-2 text-light"><i class="fas fa-angle-right me-2"></i>Returns</a>
+                <a href="#" class="d-block mb-2 text-light"><i class="fas fa-angle-right me-2"></i>Order History</a>
+                <a href="#" class="d-block mb-2 text-light"><i class="fas fa-angle-right me-2"></i>My Account</a>
+            </div>
+
+            <!-- INFO -->
+            <div class="col-lg-4">
+                <h4 class="text-primary mb-4">Information</h4>
+                <a href="#" class="d-block mb-2 text-light"><i class="fas fa-angle-right me-2"></i>About Us</a>
+                <a href="#" class="d-block mb-2 text-light"><i class="fas fa-angle-right me-2"></i>Privacy Policy</a>
+                <a href="#" class="d-block mb-2 text-light"><i class="fas fa-angle-right me-2"></i>Terms & Conditions</a>
+                <a href="#" class="d-block mb-2 text-light"><i class="fas fa-angle-right me-2"></i>FAQ</a>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+<!-- Footer End -->
+
+
+<!-- COPYRIGHT -->
+<div class="container-fluid bg-secondary text-white text-center py-3">
+    <p class="mb-0">
+        &copy; <span id="year"></span> NexHub. All Rights Reserved.
+    </p>
+</div>
+
+
+<!-- BACK TO TOP -->
+<a href="#" class="btn btn-primary btn-lg-square back-to-top">
+    <i class="fa fa-arrow-up"></i>
+</a>
+
+
+        <!-- JavaScript Libraries -->
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+
+        <script src="{% static 'lib/wow/wow.min.js' %}"></script>
+        <script src="{% static 'lib/owlcarousel/owl.carousel.min.js' %}"></script>
+
+        <!-- Template Javascript -->
+        <script src="{% static 'js/main.js' %}"></script>
+
+<script>
+function getCSRFToken() {
+    return document.cookie.split('; ')
+        .find(row => row.startsWith('csrftoken='))
+        ?.split('=')[1];
+}
+
+function addToCart(variantId) {
+    fetch("{% url 'store:ajax_add_to_cart' %}", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": getCSRFToken(),
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: "variant_id=" + variantId
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+
+            // ✅ ONLY update existing elements
+            document.getElementById("cart-count").innerText = data.cart_count;
+
+            document.getElementById("cart-total").innerText =
+                "₹" + data.total.toFixed(2);
+        }
+    });
+}
+
+function removeFromCart(itemId) {
+    fetch("{% url 'store:ajax_remove_cart' %}", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": getCSRFToken(),
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: "item_id=" + itemId
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+
+            document.getElementById("cart-count").innerText = data.cart_count;
+
+            document.getElementById("cart-total").innerText =
+                "₹" + data.total.toFixed(2);
+
+            let row = document.getElementById("cart-item-" + itemId);
+            if (row) row.remove();
+        }
+    });
+}
+
+</script>
+<script>
+document.querySelector('input[name="q"]').addEventListener('input', function() {
+    if (this.value === '') {
+        window.location.href = "{% url 'store:index' %}";
+    }
+});
+</script>
+<script>
+function validateSearch() {
+    const input = document.querySelector('input[name="q"]');
+    const toast = document.getElementById("search-toast");
+
+    if (!input.value.trim()) {
+        toast.style.display = "block";
+        toast.style.opacity = "0";
+
+        setTimeout(() => {
+            toast.style.transition = "0.3s";
+            toast.style.opacity = "1";
+        }, 50);
+
+        // Auto hide after 2 sec
+        setTimeout(() => {
+            toast.style.opacity = "0";
+            setTimeout(() => {
+                toast.style.display = "none";
+            }, 300);
+        }, 2000);
+
+        return false;
+    }
+
+    return true;
+}
+</script>
+
+    </body>
+
+    </html>

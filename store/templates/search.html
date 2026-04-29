@@ -1,0 +1,86 @@
+{% extends "index.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- 🔷 HEADER -->
+<div class="container-fluid page-header py-5">
+    <h1 class="text-center text-white display-6">Search Results</h1>
+    <p class="text-center text-white">
+        {% if query %}
+            Results for "<strong>{{ query }}</strong>"
+        {% else %}
+            Browse Products
+        {% endif %}
+    </p>
+</div>
+
+<!-- 🔷 PRODUCTS -->
+<div class="container py-5">
+    <div class="row g-4">
+
+        {% for product in products %}
+        <div class="col-md-6 col-lg-4 col-xl-3">
+            <div class="rounded position-relative fruite-item border shadow-sm">
+
+                <!-- 🖼 Product Image -->
+                <div class="fruite-img">
+                    {% if product.variants.first.images.first %}
+                        <img src="{{ product.variants.first.images.first.image.url }}"
+                             class="img-fluid w-100 rounded-top"
+                             style="height: 220px; object-fit: cover;">
+                    {% else %}
+                        <img src="{% static 'img/default.png' %}"
+                             class="img-fluid w-100 rounded-top"
+                             style="height: 220px;">
+                    {% endif %}
+                </div>
+
+                <!-- 🏷 Category Badge -->
+                <div class="text-white bg-secondary px-3 py-1 rounded position-absolute"
+                     style="top: 10px; left: 10px;">
+                    {{ product.category.name }}
+                </div>
+
+                <!-- 📦 CONTENT -->
+                <div class="p-4">
+
+                    <h5>{{ product.title }}</h5>
+
+                    <p class="text-muted small">
+                        {{ product.description|truncatechars:60 }}
+                    </p>
+
+                    <!-- 💰 Price -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        {% if product.variants.first %}
+                            <p class="text-dark fs-5 fw-bold mb-0">
+                                ₹{{ product.variants.first.price }}
+                            </p>
+                        {% endif %}
+
+                        <!-- 🛒 Button -->
+                        <a href="{% url 'store:product_detail' product.id %}"
+                           class="btn btn-sm border border-secondary rounded-pill px-3 text-primary">
+                            <i class="fa fa-eye me-2"></i> View
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+        {% empty %}
+
+        <!-- ❌ NO RESULTS -->
+        <div class="text-center py-5">
+            <h4>No products found 😔</h4>
+            <p>Try different keywords</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+</div>
+
+{% endblock %}

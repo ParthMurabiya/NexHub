@@ -1,0 +1,1414 @@
+[
+    {
+        "model": "admin.logentry",
+        "pk": 1,
+        "fields": {
+            "action_time": "2026-02-11T09:49:34.581Z",
+            "user": 1,
+            "content_type": 9,
+            "object_id": "1",
+            "object_repr": "Electronics",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 2,
+        "fields": {
+            "action_time": "2026-02-11T09:49:47.834Z",
+            "user": 1,
+            "content_type": 9,
+            "object_id": "2",
+            "object_repr": "Mobile",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 3,
+        "fields": {
+            "action_time": "2026-02-11T09:49:59.797Z",
+            "user": 1,
+            "content_type": 9,
+            "object_id": "3",
+            "object_repr": "Laptop",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 4,
+        "fields": {
+            "action_time": "2026-02-11T09:50:39.978Z",
+            "user": 1,
+            "content_type": 9,
+            "object_id": "4",
+            "object_repr": "Cameras",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 5,
+        "fields": {
+            "action_time": "2026-02-11T09:50:54.414Z",
+            "user": 1,
+            "content_type": 9,
+            "object_id": "5",
+            "object_repr": "Audio",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 6,
+        "fields": {
+            "action_time": "2026-02-11T09:51:54.280Z",
+            "user": 1,
+            "content_type": 9,
+            "object_id": "6",
+            "object_repr": "TV",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 7,
+        "fields": {
+            "action_time": "2026-02-11T10:19:32.087Z",
+            "user": 1,
+            "content_type": 11,
+            "object_id": "1",
+            "object_repr": "SAMSUNG",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 8,
+        "fields": {
+            "action_time": "2026-02-11T10:21:19.347Z",
+            "user": 1,
+            "content_type": 11,
+            "object_id": "2",
+            "object_repr": "Asus",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 9,
+        "fields": {
+            "action_time": "2026-02-11T10:26:27.020Z",
+            "user": 1,
+            "content_type": 11,
+            "object_id": "3",
+            "object_repr": "Nikon",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 10,
+        "fields": {
+            "action_time": "2026-02-11T10:28:53.646Z",
+            "user": 1,
+            "content_type": 19,
+            "object_id": "16",
+            "object_repr": "Parth Murabiya (seller)",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 11,
+        "fields": {
+            "action_time": "2026-02-11T10:29:40.249Z",
+            "user": 1,
+            "content_type": 17,
+            "object_id": "1",
+            "object_repr": "Mobilemart",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 12,
+        "fields": {
+            "action_time": "2026-02-11T10:32:16.855Z",
+            "user": 1,
+            "content_type": 7,
+            "object_id": "1",
+            "object_repr": "Ram",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 13,
+        "fields": {
+            "action_time": "2026-02-11T10:32:35.736Z",
+            "user": 1,
+            "content_type": 7,
+            "object_id": "2",
+            "object_repr": "Colour",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 14,
+        "fields": {
+            "action_time": "2026-02-11T10:32:49.540Z",
+            "user": 1,
+            "content_type": 7,
+            "object_id": "3",
+            "object_repr": "Storage",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 15,
+        "fields": {
+            "action_time": "2026-02-11T10:33:14.387Z",
+            "user": 1,
+            "content_type": 10,
+            "object_id": "1",
+            "object_repr": "Mobile - Ram",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 16,
+        "fields": {
+            "action_time": "2026-02-11T10:33:22.951Z",
+            "user": 1,
+            "content_type": 10,
+            "object_id": "2",
+            "object_repr": "Mobile - Colour",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 17,
+        "fields": {
+            "action_time": "2026-02-11T10:33:28.853Z",
+            "user": 1,
+            "content_type": 10,
+            "object_id": "3",
+            "object_repr": "Mobile - Storage",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 18,
+        "fields": {
+            "action_time": "2026-02-11T10:36:03.402Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "1",
+            "object_repr": "S25",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 19,
+        "fields": {
+            "action_time": "2026-02-11T10:36:51.418Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "2",
+            "object_repr": "Fold 7",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 20,
+        "fields": {
+            "action_time": "2026-02-11T10:37:23.675Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "3",
+            "object_repr": "S26",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 21,
+        "fields": {
+            "action_time": "2026-02-11T10:37:55.487Z",
+            "user": 1,
+            "content_type": 16,
+            "object_id": "1",
+            "object_repr": "S25 variant",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 22,
+        "fields": {
+            "action_time": "2026-02-11T10:38:14.253Z",
+            "user": 1,
+            "content_type": 16,
+            "object_id": "2",
+            "object_repr": "Fold 7 variant",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 23,
+        "fields": {
+            "action_time": "2026-02-11T10:38:29.124Z",
+            "user": 1,
+            "content_type": 16,
+            "object_id": "3",
+            "object_repr": "S26 variant",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 24,
+        "fields": {
+            "action_time": "2026-02-11T10:42:08.319Z",
+            "user": 1,
+            "content_type": 14,
+            "object_id": "1",
+            "object_repr": "ProductImage object (1)",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 25,
+        "fields": {
+            "action_time": "2026-02-11T10:42:20.868Z",
+            "user": 1,
+            "content_type": 14,
+            "object_id": "2",
+            "object_repr": "ProductImage object (2)",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 26,
+        "fields": {
+            "action_time": "2026-02-11T10:42:33.094Z",
+            "user": 1,
+            "content_type": 14,
+            "object_id": "3",
+            "object_repr": "ProductImage object (3)",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 27,
+        "fields": {
+            "action_time": "2026-02-11T10:43:02.456Z",
+            "user": 1,
+            "content_type": 13,
+            "object_id": "1",
+            "object_repr": "Ram: 12gb",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 28,
+        "fields": {
+            "action_time": "2026-02-11T10:43:11.749Z",
+            "user": 1,
+            "content_type": 13,
+            "object_id": "2",
+            "object_repr": "Colour: white",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 29,
+        "fields": {
+            "action_time": "2026-02-11T10:43:24.128Z",
+            "user": 1,
+            "content_type": 13,
+            "object_id": "3",
+            "object_repr": "Storage: 256gb",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 30,
+        "fields": {
+            "action_time": "2026-02-11T10:46:19.663Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "4",
+            "object_repr": "ROG Strix G16 (2025) G614",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 31,
+        "fields": {
+            "action_time": "2026-02-11T10:47:00.255Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "5",
+            "object_repr": "ROG Strix SCAR 16 (2025) G635LX-RW158WS",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 32,
+        "fields": {
+            "action_time": "2026-02-11T10:47:30.311Z",
+            "user": 1,
+            "content_type": 16,
+            "object_id": "4",
+            "object_repr": "ROG Strix G16 (2025) G614 variant",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 33,
+        "fields": {
+            "action_time": "2026-02-11T10:47:59.036Z",
+            "user": 1,
+            "content_type": 16,
+            "object_id": "5",
+            "object_repr": "ROG Strix SCAR 16 (2025) G635LX-RW158WS variant",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 34,
+        "fields": {
+            "action_time": "2026-02-11T10:49:07.446Z",
+            "user": 1,
+            "content_type": 14,
+            "object_id": "4",
+            "object_repr": "ProductImage object (4)",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 35,
+        "fields": {
+            "action_time": "2026-02-11T10:49:18.838Z",
+            "user": 1,
+            "content_type": 14,
+            "object_id": "5",
+            "object_repr": "ProductImage object (5)",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 36,
+        "fields": {
+            "action_time": "2026-02-11T11:10:05.823Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "6",
+            "object_repr": "fold5",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 37,
+        "fields": {
+            "action_time": "2026-02-11T11:10:22.143Z",
+            "user": 1,
+            "content_type": 16,
+            "object_id": "6",
+            "object_repr": "fold5 variant",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 38,
+        "fields": {
+            "action_time": "2026-02-11T11:10:36.579Z",
+            "user": 1,
+            "content_type": 13,
+            "object_id": "4",
+            "object_repr": "Ram: 4",
+            "action_flag": 1,
+            "change_message": "[{\"added\": {}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 39,
+        "fields": {
+            "action_time": "2026-02-12T11:30:36.046Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "10",
+            "object_repr": "s21",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 40,
+        "fields": {
+            "action_time": "2026-02-12T11:30:43.149Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "17",
+            "object_repr": "s23",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 41,
+        "fields": {
+            "action_time": "2026-02-12T11:30:54.203Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "15",
+            "object_repr": "s21",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 42,
+        "fields": {
+            "action_time": "2026-02-12T11:31:03.762Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "12",
+            "object_repr": "s23",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 43,
+        "fields": {
+            "action_time": "2026-02-12T11:31:12.304Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "16",
+            "object_repr": "s23",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 44,
+        "fields": {
+            "action_time": "2026-02-12T11:31:39.485Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "9",
+            "object_repr": "s21",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 45,
+        "fields": {
+            "action_time": "2026-02-12T11:31:56.479Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "14",
+            "object_repr": "s21",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 46,
+        "fields": {
+            "action_time": "2026-02-12T11:31:56.479Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "13",
+            "object_repr": "d",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 47,
+        "fields": {
+            "action_time": "2026-02-12T11:31:56.479Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "11",
+            "object_repr": "s23",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 48,
+        "fields": {
+            "action_time": "2026-02-12T11:31:56.479Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "8",
+            "object_repr": "s21",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 49,
+        "fields": {
+            "action_time": "2026-02-12T11:31:56.479Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "7",
+            "object_repr": "s21",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 50,
+        "fields": {
+            "action_time": "2026-02-12T11:32:08.627Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "6",
+            "object_repr": "fold5",
+            "action_flag": 2,
+            "change_message": "[{\"changed\": {\"fields\": [\"Company\"]}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 51,
+        "fields": {
+            "action_time": "2026-02-12T11:32:15.347Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "5",
+            "object_repr": "ROG Strix SCAR 16 (2025) G635LX-RW158WS",
+            "action_flag": 2,
+            "change_message": "[{\"changed\": {\"fields\": [\"Company\"]}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 52,
+        "fields": {
+            "action_time": "2026-02-12T11:32:52.310Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "1",
+            "object_repr": "S25",
+            "action_flag": 2,
+            "change_message": "[{\"changed\": {\"fields\": [\"Company\"]}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 53,
+        "fields": {
+            "action_time": "2026-02-12T11:32:58.411Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "2",
+            "object_repr": "Fold 7",
+            "action_flag": 2,
+            "change_message": "[{\"changed\": {\"fields\": [\"Company\"]}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 54,
+        "fields": {
+            "action_time": "2026-02-12T11:33:04.541Z",
+            "user": 1,
+            "content_type": 12,
+            "object_id": "4",
+            "object_repr": "ROG Strix G16 (2025) G614",
+            "action_flag": 2,
+            "change_message": "[{\"changed\": {\"fields\": [\"Company\"]}}]"
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 55,
+        "fields": {
+            "action_time": "2026-02-12T11:39:28.097Z",
+            "user": 1,
+            "content_type": 11,
+            "object_id": "4",
+            "object_repr": "Default Company",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 56,
+        "fields": {
+            "action_time": "2026-02-16T19:28:48.980Z",
+            "user": 1,
+            "content_type": 19,
+            "object_id": "15",
+            "object_repr": "Neha Malhotra (buyer)",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 57,
+        "fields": {
+            "action_time": "2026-02-16T19:28:48.980Z",
+            "user": 1,
+            "content_type": 19,
+            "object_id": "14",
+            "object_repr": "Priya Desai (buyer)",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 58,
+        "fields": {
+            "action_time": "2026-02-16T19:28:48.981Z",
+            "user": 1,
+            "content_type": 19,
+            "object_id": "13",
+            "object_repr": "Sneha Kapoor (buyer)",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 59,
+        "fields": {
+            "action_time": "2026-02-16T19:28:48.981Z",
+            "user": 1,
+            "content_type": 19,
+            "object_id": "12",
+            "object_repr": "Diya Nair (buyer)",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 60,
+        "fields": {
+            "action_time": "2026-02-16T19:28:48.981Z",
+            "user": 1,
+            "content_type": 19,
+            "object_id": "11",
+            "object_repr": "Ananya Iyer (buyer)",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 61,
+        "fields": {
+            "action_time": "2026-02-16T19:28:48.981Z",
+            "user": 1,
+            "content_type": 19,
+            "object_id": "10",
+            "object_repr": "Yash Jain (buyer)",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 62,
+        "fields": {
+            "action_time": "2026-02-16T19:28:48.981Z",
+            "user": 1,
+            "content_type": 19,
+            "object_id": "9",
+            "object_repr": "Kunal Shah (buyer)",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 63,
+        "fields": {
+            "action_time": "2026-02-16T19:28:48.981Z",
+            "user": 1,
+            "content_type": 19,
+            "object_id": "8",
+            "object_repr": "Rohan Gupta (buyer)",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 64,
+        "fields": {
+            "action_time": "2026-02-16T19:28:48.981Z",
+            "user": 1,
+            "content_type": 19,
+            "object_id": "7",
+            "object_repr": "Rahul Mehta (buyer)",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 65,
+        "fields": {
+            "action_time": "2026-02-16T19:28:48.981Z",
+            "user": 1,
+            "content_type": 19,
+            "object_id": "6",
+            "object_repr": "Krishna Reddy (buyer)",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 66,
+        "fields": {
+            "action_time": "2026-02-16T19:28:48.981Z",
+            "user": 1,
+            "content_type": 19,
+            "object_id": "5",
+            "object_repr": "Sai Kumar (buyer)",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 67,
+        "fields": {
+            "action_time": "2026-02-16T19:28:48.981Z",
+            "user": 1,
+            "content_type": 19,
+            "object_id": "4",
+            "object_repr": "Arjun Singh (buyer)",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 68,
+        "fields": {
+            "action_time": "2026-02-16T19:28:48.981Z",
+            "user": 1,
+            "content_type": 19,
+            "object_id": "3",
+            "object_repr": "Aditya Verma (buyer)",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 69,
+        "fields": {
+            "action_time": "2026-02-16T19:28:48.981Z",
+            "user": 1,
+            "content_type": 19,
+            "object_id": "2",
+            "object_repr": "Vivaan Patel (buyer)",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 70,
+        "fields": {
+            "action_time": "2026-02-16T19:28:48.981Z",
+            "user": 1,
+            "content_type": 19,
+            "object_id": "1",
+            "object_repr": "Aarav Sharma (buyer)",
+            "action_flag": 3,
+            "change_message": ""
+        }
+    },
+    {
+        "model": "admin.logentry",
+        "pk": 71,
+        "fields": {
+            "action_time": "2026-02-16T19:29:10.699Z",
+            "user": 1,
+            "content_type": 19,
+            "object_id": "17",
+            "object_repr": "murabiya parth (buyer)",
+            "action_flag": 2,
+            "change_message": "[{\"changed\": {\"fields\": [\"Mobile\"]}}]"
+        }
+    },
+    {
+        "model": "sessions.session",
+        "pk": "0x4e6d3xqqz58v3jipg87mflrh9juunp",
+        "fields": {
+            "session_data": ".eJxVjDEOgzAMAP_iuYpiExLD2L1viBI7FNoKJAJT1b9XSAztene6N8S0b2Pca1njpNADerj8wpzkWebD6CPN98XIMm_rlM2RmNNWc1u0vK5n-zcYUx2hBy-2G6wgt01oPHXEbQlusB5DRmZl6zu1kktyLhM7IhkkIQaHykQBPl_alTbo:1vserS:JueCD-9nzopz_zEESAqLp0wHfa4CG-JMUXHGskzzElE",
+            "expire_date": "2026-02-18T10:42:50.479Z"
+        }
+    },
+    {
+        "model": "sessions.session",
+        "pk": "21tgk468gtyed1pw1bbedrxyqrdkzpm5",
+        "fields": {
+            "session_data": ".eJxVjDEOgzAMAP_iuYpiExLD2L1viBI7FNoKJAJT1b9XSAztene6N8S0b2Pca1njpNADerj8wpzkWebD6CPN98XIMm_rlM2RmNNWc1u0vK5n-zcYUx2hBy-2G6wgt01oPHXEbQlusB5DRmZl6zu1kktyLhM7IhkkIQaHykQBPl_alTbo:1vtOY1:V1QqjWmBEm6gXAqjU4qWZYDCzGUFWk0PCEP62HhnHPI",
+            "expire_date": "2026-02-20T11:29:49.187Z"
+        }
+    },
+    {
+        "model": "sessions.session",
+        "pk": "9515h5rro3lz2j6w98hz7lrw63bl8x0j",
+        "fields": {
+            "session_data": ".eJxVjDEOgzAMAP_iuYpiExLD2L1viBI7FNoKJAJT1b9XSAztene6N8S0b2Pca1njpNADerj8wpzkWebD6CPN98XIMm_rlM2RmNNWc1u0vK5n-zcYUx2hBy-2G6wgt01oPHXEbQlusB5DRmZl6zu1kktyLhM7IhkkIQaHykQBPl_alTbo:1vtNpd:dQnJCic85rUMpHL1EhESFCSss5AG6qR1HVusUToMvt8",
+            "expire_date": "2026-02-20T10:43:57.923Z"
+        }
+    },
+    {
+        "model": "sessions.session",
+        "pk": "b7gcyzaofynq546yxaiftvjzf3xk7phf",
+        "fields": {
+            "session_data": "eyJyZXNldF91c2VyIjoxNn0:1vsejl:5zoADkiSgpR5rWzz7-JDedTCiX5tvev9_8F8c2uoFdQ",
+            "expire_date": "2026-02-18T10:34:53.977Z"
+        }
+    },
+    {
+        "model": "sessions.session",
+        "pk": "l2enezxoamolxnzn5cb0jlssqjjifcka",
+        "fields": {
+            "session_data": ".eJxVjDEOgzAMAP_iuYpiExLD2L1viBI7FNoKJAJT1b9XSAztene6N8S0b2Pca1njpNADerj8wpzkWebD6CPN98XIMm_rlM2RmNNWc1u0vK5n-zcYUx2hBy-2G6wgt01oPHXEbQlusB5DRmZl6zu1kktyLhM7IhkkIQaHykQBPl_alTbo:1vtNcz:7-1_0D5MH522NS4bzsm6qe4goU03z2DTydYKe_RErBM",
+            "expire_date": "2026-02-20T10:30:53.897Z"
+        }
+    },
+    {
+        "model": "sessions.session",
+        "pk": "lrtmqa2nkc3maade29vww6sb6icpwob1",
+        "fields": {
+            "session_data": ".eJxVjDEOwjAMAP_iGUWkrmnSkZ03RI7jkAJKpaadEH9HlTrAene6NwTe1hK2pkuYEoxgHZx-YWR5at1NenC9z0bmui5TNHtiDtvMbU76uh7t36BwKzACn60ICSWviQgxy4DZ9YpkPQ9ZNV967UQENVrxhI4iR--sY2TbEXy-LfU4zA:1vuSt6:ANdamqBpWr6UcV25x7NB9gvtxz7zUIHcyktCZ3rXKxY",
+            "expire_date": "2026-02-23T10:20:00.204Z"
+        }
+    },
+    {
+        "model": "sessions.session",
+        "pk": "o808wbro3i656mf2biz81tv19xg8l6l9",
+        "fields": {
+            "session_data": ".eJxVjDEOwjAMAP_iGUWkrmnSkZ03RI7jkAJKpaadEH9HlTrAene6NwTe1hK2pkuYEoxgHZx-YWR5at1NenC9z0bmui5TNHtiDtvMbU76uh7t36BwKzACn60ICSWviQgxy4DZ9YpkPQ9ZNV967UQENVrxhI4iR--sY2TbEXy-LfU4zA:1vuT5y:ABXYQx1UsqKfvyx8lx4J8MYPtDyfGL9lVRRkmVA4BLk",
+            "expire_date": "2026-02-23T10:33:18.084Z"
+        }
+    },
+    {
+        "model": "sessions.session",
+        "pk": "uplytfm1qbbpbgkhf029co15xo5ze173",
+        "fields": {
+            "session_data": ".eJxVjDEOgzAMAP_iuYpiExLD2L1viBI7FNoKJAJT1b9XSAztene6N8S0b2Pca1njpNADerj8wpzkWebD6CPN98XIMm_rlM2RmNNWc1u0vK5n-zcYUx2hBy-2G6wgt01oPHXEbQlusB5DRmZl6zu1kktyLhM7IhkkIQaHykQBPl_alTbo:1vtO1S:KADhiqaJ68Xrg-CHuTsy91zgOY3XBuFddkgv4roy_iY",
+            "expire_date": "2026-02-20T10:56:10.061Z"
+        }
+    },
+    {
+        "model": "sessions.session",
+        "pk": "wi3vzh62bb920nfuh63xp2kbbc9fj319",
+        "fields": {
+            "session_data": ".eJxVjEEOwiAQAP-yZ0NghRZ69N43NGx3kaqBpLQn499Nkx70OjOZN0xx3_K0N1mnhWEA08HlF1Kcn1IOw49Y7lXNtWzrQupI1GmbGivL63a2f4McW4YBhHxvAl1tEtRJG-y1BEJGkyha9Mnp4Mlp6zmIT51Yx2xRAoqQDQSfLwbzOEU:1vuSVT:3bR6kIUZhiMPApVDFkF5ALuSrgby9HFxUfHAZY2_-zM",
+            "expire_date": "2026-02-23T09:55:35.557Z"
+        }
+    },
+    {
+        "model": "store.seller",
+        "pk": 1,
+        "fields": {
+            "created_at": "2026-02-11T10:29:40.247Z",
+            "updated_at": "2026-02-11T10:29:40.247Z",
+            "account": 16,
+            "store_name": "Mobilemart",
+            "approved": false
+        }
+    },
+    {
+        "model": "store.company",
+        "pk": 1,
+        "fields": {
+            "created_at": "2026-02-11T10:19:32.079Z",
+            "updated_at": "2026-02-11T10:19:32.079Z",
+            "seller": 1,
+            "name": "SAMSUNG",
+            "description": "Samsung is a global technology company known for innovation, quality, and cutting-edge electronic products. Founded in South Korea in 1938, Samsung has become one of the world�s leading brands in smartphones, televisions, home appliances, and semiconductor technology.\r\n\r\nSamsung is especially famous for its Galaxy smartphones, which combine powerful performance, advanced cameras, sleek designs, and user-friendly features. The brand focuses on delivering high-quality products with modern technology to improve everyday life.\r\n\r\nWith a strong commitment to innovation, research, and customer satisfaction, Samsung continues to lead in areas like 5G, AI, smart devices, and eco-friendly technology.",
+            "logo": "company_logos/Samsung.png"
+        }
+    },
+    {
+        "model": "store.company",
+        "pk": 2,
+        "fields": {
+            "created_at": "2026-02-11T10:21:19.345Z",
+            "updated_at": "2026-02-11T10:21:19.345Z",
+            "seller": 1,
+            "name": "Asus",
+            "description": "ASUS is a globally recognized technology brand known for manufacturing high-quality laptops, gaming devices, computer hardware, and electronics. Founded in Taiwan in 1989, ASUS has built a strong reputation for innovation, performance, and reliability.\r\n\r\nASUS is especially popular for its ROG (Republic of Gamers) series, which delivers powerful gaming laptops and accessories designed for high performance. The company also offers a wide range of laptops such as VivoBook, ZenBook, and TUF, catering to students, professionals, and gamers.\r\n\r\nASUS focuses on advanced technology, modern design, durability, and user-friendly features. With strong research and development, ASUS continues to create cutting-edge products in AI computing, graphics performance, and smart devices.",
+            "logo": "company_logos/asus.png"
+        }
+    },
+    {
+        "model": "store.company",
+        "pk": 3,
+        "fields": {
+            "created_at": "2026-02-11T10:26:27.018Z",
+            "updated_at": "2026-02-11T10:26:27.018Z",
+            "seller": 1,
+            "name": "Nikon",
+            "description": "Nikon is a world-renowned Japanese company known for its high-quality cameras, lenses, and imaging products. Founded in 1917, Nikon has become one of the most trusted brands in photography and optical technology.\r\n\r\nNikon offers a wide range of products including DSLR cameras, mirrorless cameras, professional lenses, compact cameras, and binoculars. The brand is highly respected among professional photographers, videographers, and photography enthusiasts for its excellent image quality, durability, and advanced technology.\r\n\r\nWith innovations in autofocus systems, image sensors, and low-light performance, Nikon cameras deliver sharp, vibrant, and detailed photos and videos. The company continues to lead the imaging industry by combining precision engineering with creative technology.",
+            "logo": "company_logos/nikon.png"
+        }
+    },
+    {
+        "model": "store.category",
+        "pk": 1,
+        "fields": {
+            "created_at": "2026-02-11T09:49:34.580Z",
+            "updated_at": "2026-02-11T09:49:34.580Z",
+            "name": "Electronics",
+            "parent": null
+        }
+    },
+    {
+        "model": "store.category",
+        "pk": 2,
+        "fields": {
+            "created_at": "2026-02-11T09:49:47.808Z",
+            "updated_at": "2026-02-11T09:49:47.808Z",
+            "name": "Mobile",
+            "parent": 1
+        }
+    },
+    {
+        "model": "store.category",
+        "pk": 3,
+        "fields": {
+            "created_at": "2026-02-11T09:49:59.794Z",
+            "updated_at": "2026-02-11T09:49:59.794Z",
+            "name": "Laptop",
+            "parent": 1
+        }
+    },
+    {
+        "model": "store.category",
+        "pk": 4,
+        "fields": {
+            "created_at": "2026-02-11T09:50:39.974Z",
+            "updated_at": "2026-02-11T09:50:39.974Z",
+            "name": "Cameras",
+            "parent": 1
+        }
+    },
+    {
+        "model": "store.category",
+        "pk": 5,
+        "fields": {
+            "created_at": "2026-02-11T09:50:54.410Z",
+            "updated_at": "2026-02-11T09:50:54.410Z",
+            "name": "Audio",
+            "parent": 1
+        }
+    },
+    {
+        "model": "store.category",
+        "pk": 6,
+        "fields": {
+            "created_at": "2026-02-11T09:51:54.277Z",
+            "updated_at": "2026-02-11T09:51:54.277Z",
+            "name": "TV",
+            "parent": 1
+        }
+    },
+    {
+        "model": "store.attribute",
+        "pk": 1,
+        "fields": {
+            "name": "Ram"
+        }
+    },
+    {
+        "model": "store.attribute",
+        "pk": 2,
+        "fields": {
+            "name": "Colour"
+        }
+    },
+    {
+        "model": "store.attribute",
+        "pk": 3,
+        "fields": {
+            "name": "Storage"
+        }
+    },
+    {
+        "model": "store.categoryattribute",
+        "pk": 1,
+        "fields": {
+            "category": 2,
+            "attribute": 1
+        }
+    },
+    {
+        "model": "store.categoryattribute",
+        "pk": 2,
+        "fields": {
+            "category": 2,
+            "attribute": 2
+        }
+    },
+    {
+        "model": "store.categoryattribute",
+        "pk": 3,
+        "fields": {
+            "category": 2,
+            "attribute": 3
+        }
+    },
+    {
+        "model": "store.product",
+        "pk": 1,
+        "fields": {
+            "created_at": "2026-02-11T10:36:03.360Z",
+            "updated_at": "2026-02-12T11:32:52.298Z",
+            "seller": 1,
+            "category": 2,
+            "title": "S25",
+            "description": "Latest Samsung smartphone with 128GB storage",
+            "company": 1
+        }
+    },
+    {
+        "model": "store.product",
+        "pk": 2,
+        "fields": {
+            "created_at": "2026-02-11T10:36:51.375Z",
+            "updated_at": "2026-02-12T11:32:58.398Z",
+            "seller": 1,
+            "category": 2,
+            "title": "Fold 7",
+            "description": "Latest samsung smartphone with 128GB storage",
+            "company": 1
+        }
+    },
+    {
+        "model": "store.product",
+        "pk": 4,
+        "fields": {
+            "created_at": "2026-02-11T10:46:19.622Z",
+            "updated_at": "2026-02-12T11:33:04.528Z",
+            "seller": 1,
+            "category": 3,
+            "title": "ROG Strix G16 (2025) G614",
+            "description": "this is laptop from asus",
+            "company": 2
+        }
+    },
+    {
+        "model": "store.product",
+        "pk": 5,
+        "fields": {
+            "created_at": "2026-02-11T10:47:00.213Z",
+            "updated_at": "2026-02-12T11:32:15.345Z",
+            "seller": 1,
+            "category": 3,
+            "title": "ROG Strix SCAR 16 (2025) G635LX-RW158WS",
+            "description": "this is from asus",
+            "company": 2
+        }
+    },
+    {
+        "model": "store.product",
+        "pk": 6,
+        "fields": {
+            "created_at": "2026-02-11T11:10:05.813Z",
+            "updated_at": "2026-02-12T11:32:08.624Z",
+            "seller": 1,
+            "category": 2,
+            "title": "fold5",
+            "description": "edcercec",
+            "company": 1
+        }
+    },
+    {
+        "model": "store.productattributevalue",
+        "pk": 1,
+        "fields": {
+            "product": 1,
+            "attribute": 1,
+            "value": "12gb"
+        }
+    },
+    {
+        "model": "store.productattributevalue",
+        "pk": 2,
+        "fields": {
+            "product": 1,
+            "attribute": 2,
+            "value": "white"
+        }
+    },
+    {
+        "model": "store.productattributevalue",
+        "pk": 3,
+        "fields": {
+            "product": 1,
+            "attribute": 3,
+            "value": "256gb"
+        }
+    },
+    {
+        "model": "store.productattributevalue",
+        "pk": 4,
+        "fields": {
+            "product": 6,
+            "attribute": 1,
+            "value": "4"
+        }
+    },
+    {
+        "model": "store.productvariant",
+        "pk": 1,
+        "fields": {
+            "created_at": "2026-02-11T10:37:55.445Z",
+            "updated_at": "2026-02-11T10:37:55.445Z",
+            "product": 1,
+            "price": "90000.00",
+            "stock": 50
+        }
+    },
+    {
+        "model": "store.productvariant",
+        "pk": 2,
+        "fields": {
+            "created_at": "2026-02-11T10:38:14.211Z",
+            "updated_at": "2026-02-11T10:38:14.211Z",
+            "product": 2,
+            "price": "160000.00",
+            "stock": 40
+        }
+    },
+    {
+        "model": "store.productvariant",
+        "pk": 4,
+        "fields": {
+            "created_at": "2026-02-11T10:47:30.273Z",
+            "updated_at": "2026-02-11T10:47:30.273Z",
+            "product": 4,
+            "price": "154000.00",
+            "stock": 10
+        }
+    },
+    {
+        "model": "store.productvariant",
+        "pk": 5,
+        "fields": {
+            "created_at": "2026-02-11T10:47:58.994Z",
+            "updated_at": "2026-02-11T10:47:58.995Z",
+            "product": 5,
+            "price": "444000.00",
+            "stock": 10
+        }
+    },
+    {
+        "model": "store.productvariant",
+        "pk": 6,
+        "fields": {
+            "created_at": "2026-02-11T11:10:22.140Z",
+            "updated_at": "2026-02-11T11:10:22.140Z",
+            "product": 6,
+            "price": "55555.00",
+            "stock": 2
+        }
+    },
+    {
+        "model": "store.productimage",
+        "pk": 1,
+        "fields": {
+            "created_at": "2026-02-11T10:42:08.315Z",
+            "updated_at": "2026-02-11T10:42:08.316Z",
+            "variant": 1,
+            "image": "product_images/s25.jpg"
+        }
+    },
+    {
+        "model": "store.productimage",
+        "pk": 3,
+        "fields": {
+            "created_at": "2026-02-11T10:42:33.091Z",
+            "updated_at": "2026-02-11T10:42:33.091Z",
+            "variant": 2,
+            "image": "product_images/fold7.jpg"
+        }
+    },
+    {
+        "model": "store.productimage",
+        "pk": 4,
+        "fields": {
+            "created_at": "2026-02-11T10:49:07.444Z",
+            "updated_at": "2026-02-11T10:49:07.444Z",
+            "variant": 4,
+            "image": "product_images/Strix_Scar16_KV_16x9.jpg"
+        }
+    },
+    {
+        "model": "store.productimage",
+        "pk": 5,
+        "fields": {
+            "created_at": "2026-02-11T10:49:18.836Z",
+            "updated_at": "2026-02-11T10:49:18.836Z",
+            "variant": 4,
+            "image": "product_images/pd-back.jpg"
+        }
+    },
+    {
+        "model": "login.account",
+        "pk": 16,
+        "fields": {
+            "password": "pbkdf2_sha256$1200000$uwd4x6NRsGPrKLzS198FKt$2+iBu8dyT5j0qKCyxVFwpx5knVwADQzrLqLBjyw26kc=",
+            "last_login": "2026-02-23T09:45:35.550Z",
+            "is_superuser": false,
+            "first_name": "",
+            "last_name": "",
+            "is_staff": false,
+            "is_active": true,
+            "date_joined": "2026-02-18T09:21:09.567Z",
+            "email": "murabiyaparth@gmail.com",
+            "mobile": "6354337536",
+            "name": "Admin",
+            "role": "seller",
+            "failed_attempts": 0,
+            "is_locked": false,
+            "locked_at": null,
+            "groups": [],
+            "user_permissions": []
+        }
+    },
+    {
+        "model": "login.account",
+        "pk": 17,
+        "fields": {
+            "password": "pbkdf2_sha256$1200000$03fI3FsYNuKNDBDbuTZyGI$aE2SKuEpw+0cQCYuEFz43mmZwN/GAZKahMcXehyJSMY=",
+            "last_login": null,
+            "is_superuser": false,
+            "first_name": "",
+            "last_name": "",
+            "is_staff": false,
+            "is_active": true,
+            "date_joined": "2026-02-18T09:21:09.567Z",
+            "email": "murabiyaparth1@gmail.com",
+            "mobile": "6354337535",
+            "name": "Admin",
+            "role": "buyer",
+            "failed_attempts": 0,
+            "is_locked": false,
+            "locked_at": null,
+            "groups": [],
+            "user_permissions": []
+        }
+    },
+    {
+        "model": "login.account",
+        "pk": 18,
+        "fields": {
+            "password": "pbkdf2_sha256$1200000$4IzTuIrP5h9oRwyWiMQ688$xaU8aom+RYkS1+pHjQPFJg5/c/REklVQSPHBOv/xyVY=",
+            "last_login": "2026-02-23T10:23:18.075Z",
+            "is_superuser": true,
+            "first_name": "",
+            "last_name": "",
+            "is_staff": true,
+            "is_active": true,
+            "date_joined": "2026-02-23T10:09:41.579Z",
+            "email": "admin@gmail.com",
+            "mobile": "6354337537",
+            "name": "admin",
+            "role": "buyer",
+            "failed_attempts": 0,
+            "is_locked": false,
+            "locked_at": null,
+            "groups": [],
+            "user_permissions": []
+        }
+    }
+]
